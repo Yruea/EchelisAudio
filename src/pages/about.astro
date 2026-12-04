@@ -1,57 +1,281 @@
 ---
+import '@fontsource/dela-gothic-one/latin-400';
+import '@fontsource/zen-kaku-gothic-new/latin-400';
+import '@fontsource/zen-kaku-gothic-new/latin-700';
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import EarlyAccess from '../components/EarlyAccess.astro';
+import SignupForm from '../components/SignupForm.astro';
 import { site, team } from '../data/site';
+
+// Placeholder photos supplied by the founders; to be replaced.
+const portraits: Record<string, { src: string; w: number; h: number }> = {
+  'Shane Ollek': { src: '/img/crew/crew-a.webp', w: 1000, h: 1312 },
+  'Pranaav Makharia': { src: '/img/crew/crew-b.webp', w: 1000, h: 966 },
+};
 ---
 
-<Base title="About" description="Echelis Audio is two people, founded in July 2026, building its first in-ear monitor in the open.">
-  <PageHead label={`Founded ${site.founded}`} title="Two people. One monitor." />
+<Base
+  title="About"
+  description="Echelis Audio is two people, founded in July 2026, building its first in-ear monitor in the open."
+  theme="neon"
+>
+  <section class="nn-hero" aria-labelledby="nn-title">
+    <div class="nn-hero__sky" aria-hidden="true">
+      <img src="/img/art/neon.webp" alt="" width="1920" height="1280" decoding="async" fetchpriority="high" />
+    </div>
+    <div class="wrap nn-hero__in">
+      <p class="nn-eyebrow">About Echelis Audio, founded {site.founded}</p>
+      <h1 class="nn-title" id="nn-title">Two people.<br />One monitor.</h1>
+      <p class="nn-lead">We are building one in-ear monitor, the Angosta One, and showing the work as we go.</p>
+    </div>
+    <p class="nn-credit">
+      Kabukich&#333;, Tokyo. Photo: Basile Morin, <a href="https://commons.wikimedia.org/wiki/File:Colorful_neon_street_signs_in_Kabukich%C5%8D,_Shinjuku,_Tokyo.jpg" rel="noopener">Wikimedia Commons</a>, CC BY-SA 4.0.
+    </p>
+  </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section__head">
-        <p class="label">01 — Mission</p>
-        <h2 class="h2">Make one thing well, in public.</h2>
-      </div>
-      <div class="prose">
+  <section class="nn-section">
+    <div class="wrap nn-split">
+      <h2 class="nn-h2">Make one thing well, in public.</h2>
+      <div class="nn-prose">
         <p>Echelis Audio is two people. We started in {site.founded} to build an in-ear monitor, and to show the work while we do it.</p>
-        <p>The Angosta One is that monitor. It is a hybrid, it is in development, and most of its numbers are not final. When they are, they go on the spec sheet. Until then the sheet says "to be confirmed".</p>
-        <p>The journal is where the build is written down as it happens.</p>
+        <p>The Angosta One is that monitor. It is a hybrid, it is in development, and most of its numbers are not final.</p>
+        <p>When they are, they go on the <a href="/angosta-one#specification">spec sheet</a>. Until then the sheet says "to be confirmed". The <a href="/journal">journal</a> is where the build is written down as it happens.</p>
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="nn-section nn-section--crew" aria-labelledby="nn-crew-title">
     <div class="wrap">
-      <div class="section__head">
-        <p class="label">02 — Team</p>
-        <h2 class="h2">Who is building it.</h2>
+      <h2 class="nn-h2" id="nn-crew-title">Who is building it.</h2>
+      <div class="nn-crew">
+        <figure class="nn-crew__group">
+          <img src="/img/crew/crew-together.webp" alt="Pranaav Makharia and Shane Ollek standing side by side in suits." width="1000" height="1333" loading="lazy" decoding="async" />
+        </figure>
+        <ul class="nn-crew__list">
+          {
+            team.map((member) => {
+              const p = member.name ? portraits[member.name] : undefined;
+              return (
+                <li class="nn-person">
+                  {p && <img src={p.src} alt={`Portrait of ${member.name}.`} width={p.w} height={p.h} loading="lazy" decoding="async" />}
+                  <div>
+                    <p class="nn-person__name">{member.name ?? 'Name to come'}</p>
+                    <p class="nn-person__role">{member.role ?? 'Role to come'}</p>
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ul>
       </div>
-      <dl class="rows">
-        {
-          team.map((member, i) => (
-            <div class="row">
-              <dt class="label">
-                <span class="label--text">T-{String(i + 1).padStart(2, '0')}</span> {member.role ?? 'Role to come'}
-              </dt>
-              <dd class:list={[{ 'is-open': !member.name }]}>{member.name ?? 'Name to come'}</dd>
-            </div>
-          ))
-        }
-      </dl>
     </div>
   </section>
 
-  <section class="section" id="contact">
-    <div class="wrap">
-      <div class="section__head">
-        <p class="label">03 — Contact</p>
-        <h2 class="h2">Write to us.</h2>
-      </div>
-      <p class="lead"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+  <section class="nn-section" id="contact">
+    <div class="wrap nn-split">
+      <h2 class="nn-h2">Write to us.</h2>
+      <p class="nn-mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
     </div>
   </section>
 
-  <EarlyAccess index="04" source="about" />
+  <section class="nn-section nn-section--signup" id="early-access">
+    <div class="wrap nn-split">
+      <div class="nn-head">
+        <h2 class="nn-h2">Follow the build.</h2>
+        <p class="nn-lead">One email when something real happens. First notice when there is something to order.</p>
+      </div>
+      <SignupForm source="about" />
+    </div>
+  </section>
 </Base>
+
+<style>
+  /* ---------- type ---------- */
+  .nn-eyebrow {
+    font-family: var(--font-nn-mono);
+    font-size: var(--type-label);
+    letter-spacing: var(--track-label-s);
+    text-transform: uppercase;
+    color: var(--nn-amber);
+  }
+  .nn-h2 {
+    font-family: var(--font-nn-display);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 3.6vw, 3rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .nn-lead {
+    max-width: var(--measure-narrow);
+    font-size: var(--type-body-l);
+    line-height: var(--lh-body-l);
+    color: var(--muted);
+  }
+  .nn-head {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+  .nn-split {
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (min-width: 60rem) {
+    .nn-split {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: var(--space-9);
+      align-items: start;
+    }
+  }
+  .nn-section {
+    padding-block: var(--section-gap);
+    border-top: var(--hairline) solid var(--line);
+  }
+  .nn-section--crew {
+    background: var(--nn-night-deep);
+  }
+  .nn-section--signup {
+    background: var(--nn-soot);
+  }
+
+  /* ---------- hero ---------- */
+  .nn-hero {
+    position: relative;
+    min-height: min(80svh, 52rem);
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--nn-night-deep);
+  }
+  .nn-hero__sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .nn-hero__sky img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.6;
+  }
+  /* darkens the photo under the text so the title stays readable */
+  .nn-hero__sky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, var(--nn-night-deep), color-mix(in srgb, var(--nn-night-deep) 40%, transparent) 60%, transparent);
+  }
+  .nn-hero__in {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-10) var(--space-9);
+  }
+  .nn-title {
+    font-family: var(--font-nn-display);
+    font-weight: 400;
+    font-size: clamp(2.4rem, 8vw, 7rem);
+    line-height: 1;
+    color: var(--nn-ink);
+  }
+  .nn-credit {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--space-3);
+    max-width: calc(100% - var(--gutter) * 2);
+    font-size: var(--type-label-s);
+    text-align: right;
+    color: var(--muted);
+  }
+  .nn-credit a {
+    color: inherit;
+  }
+
+  /* ---------- story ---------- */
+  .nn-prose {
+    display: grid;
+    gap: var(--space-5);
+    max-width: var(--measure);
+    font-size: var(--type-body-l);
+    line-height: var(--lh-body-l);
+  }
+  .nn-prose a {
+    color: var(--nn-amber);
+  }
+
+  /* ---------- crew ---------- */
+  .nn-crew {
+    display: grid;
+    gap: var(--space-7);
+    margin-top: var(--space-7);
+  }
+  @media (min-width: 48rem) {
+    .nn-crew {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .nn-crew__group img {
+    width: 100%;
+    height: auto;
+    max-height: 75svh;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+  .nn-crew__list {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .nn-person {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: end;
+    padding-bottom: var(--space-6);
+    border-bottom: var(--hairline) solid var(--line);
+  }
+  .nn-person img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 15%;
+  }
+  .nn-person__name {
+    font-family: var(--font-nn-display);
+    font-weight: 400;
+    font-size: var(--type-h3);
+    line-height: var(--lh-h3);
+  }
+  .nn-person__role {
+    color: var(--muted);
+  }
+
+  /* ---------- contact ---------- */
+  .nn-mail a {
+    font-family: var(--font-nn-display);
+    font-weight: 400;
+    font-size: clamp(1.05rem, 2.4vw, 2rem);
+    overflow-wrap: anywhere;
+    color: var(--nn-ink);
+    text-decoration-color: var(--nn-red);
+    text-underline-offset: 0.2em;
+  }
+  .nn-mail a:hover {
+    color: var(--nn-amber);
+  }
+
+  /* ---------- motion (JS on, motion allowed) ---------- */
+  @supports (animation-timeline: scroll()) {
+    :global(.motion-ok) .nn-hero__sky img {
+      animation: nn-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+  @keyframes nn-drift {
+    to {
+      transform: scale(1.12);
+      opacity: 0.3;
+    }
+  }
+</style>

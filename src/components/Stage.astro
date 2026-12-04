@@ -20,16 +20,16 @@ import { parts, product } from '../data/site';
     </div>
 
     <div class="wrap stage__hero" data-stage-hero>
-      <p class="label">EA-01 / {product.name} — {product.status}</p>
+      <p class="label">{product.name}, {product.status.toLowerCase()}</p>
       <h1 class="display">Built in the open.</h1>
       <p class="lead">Two people. One hybrid in-ear monitor. Every step published.</p>
-      <p><a class="btn" href="#early-access">Join early access <span class="btn__arrow" aria-hidden="true">→</span></a></p>
+      <p><a class="btn" href="#early-access">Join early access</a></p>
     </div>
     <p class="stage__note label label--s">Concept model<span class="stage__note-more">. Not the final design.</span></p>
 
     <div class="wrap stage__anatomy">
       <div class="stage__anatomy-head">
-        <p class="label">01 — Anatomy</p>
+        <p class="label">Anatomy</p>
         <h2 class="h2">Five parts.</h2>
       </div>
       <svg class="stage__diagram" viewBox="0 0 800 460" fill="none" stroke="currentColor" stroke-width="1.2" role="img" aria-label="Exploded diagram of an in-ear monitor: nozzle, shell, drivers, crossover and faceplate laid out along one axis.">
@@ -54,7 +54,7 @@ import { parts, product } from '../data/site';
           parts.map((part) => (
             <li class="callout" data-part={part.id}>
               <p class="label">
-                <span class="callout__index">{part.index}</span> {part.code} / {part.name}
+                <span class="callout__index">{part.index}</span> {part.name}
               </p>
               <p class="callout__line">{part.line}</p>
             </li>
@@ -63,7 +63,7 @@ import { parts, product } from '../data/site';
       </ol>
       <p class="stage__end">
         <span class="label">That is the whole thing.</span>
-        <a class="btn" href="#early-access">Join early access <span class="btn__arrow" aria-hidden="true">→</span></a>
+        <a class="btn" href="#early-access">Join early access</a>
       </p>
     </div>
   </div>

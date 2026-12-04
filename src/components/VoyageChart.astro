@@ -1,0 +1,53 @@
+---
+// Decorative sea chart for the journal hero, built from two public-domain
+// scans on Wikimedia Commons: a 14th-century Mediterranean portolan chart
+// and the compass rose from Emanuel Bowen's 1748 "Mariner's Compass".
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={['chart', className]} aria-hidden="true">
+  <img class="chart__map" src="/img/art/chart.webp" alt="" width="1600" height="1169" decoding="async" fetchpriority="high" />
+  <img class="chart__rose" src="/img/art/compass.webp" alt="" width="720" height="725" decoding="async" />
+</div>
+
+<style>
+  .chart {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .chart__map {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* the parchment scan takes on the maroon of the page */
+    mix-blend-mode: luminosity;
+    opacity: 0.35;
+  }
+  .chart__rose {
+    position: absolute;
+    top: 8%;
+    right: max(var(--gutter), calc(50% - var(--page-max) / 2 + var(--gutter)));
+    width: clamp(9rem, 26vw, 22rem);
+    height: auto;
+    border-radius: 50%;
+    mix-blend-mode: multiply;
+    opacity: 0.85;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    :global(.motion-ok) .chart__rose {
+      animation: chart-spin linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+  @keyframes chart-spin {
+    to {
+      rotate: 90deg;
+    }
+  }
+</style>

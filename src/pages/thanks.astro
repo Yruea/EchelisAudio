@@ -1,23 +1,197 @@
 ---
+import '@fontsource/big-shoulders-display/latin-700';
+import '@fontsource/big-shoulders-display/latin-800';
+import '@fontsource/barlow/latin-400';
+import '@fontsource/barlow/latin-500';
 import Base from '../layouts/Base.astro';
-import FreqLine from '../components/FreqLine.astro';
+import { product, site } from '../data/site';
+
 ---
 
-<Base title="You're on the list" noindex>
-  <section class="wrap thanks">
-    <FreqLine id="thanks" />
-    <p class="label">Early access · Confirmed</p>
-    <h1 class="h2">You're on the list.</h1>
-    <p class="lead">We'll write when there is something real to report.</p>
-    <p><a class="btn" href="/journal">Read the journal <span class="btn__arrow" aria-hidden="true">→</span></a></p>
+<Base title="You're on the list" noindex theme="ticket">
+  <section class="tk">
+    <div class="wrap tk__in">
+      <p class="tk__eyebrow">Early access confirmed</p>
+
+      <article class="tk-ticket">
+        <figure class="tk-ticket__stub">
+          <img src="/img/art/ticket.webp" alt="" width="640" height="1036" decoding="async" />
+          <figcaption>
+            Card railway ticket. Photo: MOs810, <a href="https://commons.wikimedia.org/wiki/File:Edmondson_ticket_Skwierzyna.jpg" rel="noopener">Wikimedia Commons</a>, CC BY 4.0, cropped.
+          </figcaption>
+        </figure>
+        <div class="tk-ticket__main">
+          <p class="tk-ticket__presents">{site.name} presents</p>
+          <h1 class="tk-ticket__title">You're on the list.</h1>
+          <dl class="tk-ticket__details">
+            <div>
+              <dt>Show</dt>
+              <dd>The {product.name} build</dd>
+            </div>
+            <div>
+              <dt>Venue</dt>
+              <dd>Your inbox</dd>
+            </div>
+            <div>
+              <dt>Doors</dt>
+              <dd>When there is something real to report</dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+
+      <p class="tk__note">We'll write when there is something real to report. Until then, the build is written down in the journal.</p>
+      <p>
+        <a class="tk__btn" href="/journal">Read the journal</a>
+      </p>
+    </div>
   </section>
 </Base>
 
 <style>
-  .thanks {
+  .tk {
+    position: relative;
+    min-height: calc(100svh - var(--header-h));
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--tk-coral);
+  }
+  .tk__in {
+    display: grid;
+    gap: var(--space-6);
+    justify-items: center;
+    padding-block: var(--space-9);
+    text-align: center;
+  }
+  .tk__eyebrow {
+    font-family: var(--font-tk-body);
+    font-weight: 500;
+    font-size: var(--type-label);
+    letter-spacing: var(--track-label-s);
+    text-transform: uppercase;
+  }
+
+  .tk-ticket {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    width: min(100%, 52rem);
+    text-align: left;
+    color: var(--tk-ink);
+    filter: drop-shadow(0 var(--space-3) var(--space-5) color-mix(in srgb, var(--tk-ink) 25%, transparent));
+  }
+  .tk-ticket__main {
     display: grid;
     gap: var(--space-5);
-    justify-items: start;
-    padding-block: var(--space-9);
+    padding: var(--space-7) var(--space-7) var(--space-6);
+    border-radius: var(--radius-m);
+    background: var(--tk-paper);
+  }
+  .tk-ticket__stub {
+    display: grid;
+    gap: var(--space-2);
+    align-content: center;
+    width: clamp(7rem, 18vw, 11rem);
+    margin-right: var(--space-5);
+  }
+  .tk-ticket__stub img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    rotate: -6deg;
+  }
+  .tk-ticket__stub figcaption {
+    font-size: var(--type-label-s);
+    line-height: var(--lh-label);
+    color: var(--tk-ink);
+  }
+  .tk-ticket__stub a {
+    color: inherit;
+  }
+  @media (max-width: 40rem) {
+    .tk-ticket {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+    .tk-ticket__stub {
+      margin: 0 0 calc(var(--space-5) * -1);
+    }
+  }
+  .tk-ticket__presents {
+    font-family: var(--font-tk-body);
+    font-size: var(--type-label);
+    letter-spacing: var(--track-label-s);
+    text-transform: uppercase;
+    color: var(--tk-ink-soft);
+  }
+  .tk-ticket__title {
+    font-family: var(--font-tk-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .tk-ticket__details {
+    display: grid;
+    gap: var(--space-4);
+    padding-top: var(--space-5);
+    border-top: calc(var(--hairline) * 2) solid var(--tk-ink);
+  }
+  @media (min-width: 40rem) {
+    .tk-ticket__details {
+      grid-template-columns: 1fr 1fr 1.6fr;
+    }
+  }
+  .tk-ticket__details dt {
+    font-size: var(--type-label-s);
+    letter-spacing: var(--track-label-s);
+    text-transform: uppercase;
+    color: var(--tk-ink-soft);
+  }
+  .tk-ticket__details dd {
+    font-family: var(--font-tk-display);
+    font-weight: 700;
+    line-height: var(--lh-h3);
+  }
+
+  .tk__note {
+    max-width: var(--measure-narrow);
+    font-size: var(--type-body-l);
+    line-height: var(--lh-body-l);
+  }
+  .tk__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap-min);
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius);
+    background: var(--tk-paper);
+    color: var(--tk-ink);
+    font-family: var(--font-tk-display);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background var(--dur-2) var(--ease-mech), color var(--dur-2) var(--ease-mech);
+  }
+  .tk__btn:hover {
+    background: var(--tk-ink);
+    color: var(--tk-paper);
+  }
+
+  /* ---------- motion ---------- */
+  :global(.motion-ok) .tk-ticket {
+    animation: tk-arrive var(--dur-4) var(--ease-mech) both;
+  }
+  @keyframes tk-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-8)) rotate(4deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>

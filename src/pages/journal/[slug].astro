@@ -1,15 +1,24 @@
 ---
+import '@fontsource/im-fell-english-sc/latin-400.css';
+import '@fontsource/eb-garamond/latin-400.css';
+import '@fontsource/eb-garamond/latin-400-italic.css';
+import '@fontsource/eb-garamond/latin-600.css';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('journal', (e) => !e.data.draft);
-  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  const entries = (await getCollection('journal', (e) => !e.data.draft)).sort((a, b) => a.data.log - b.data.log);
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: entries[i - 1] ?? null, next: entries[i + 1] ?? null },
+  }));
 }
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
 const date = entry.data.date.toISOString().slice(0, 10);
+const long = entry.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const port = (n: number) => `Entry ${n}`;
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -22,57 +31,257 @@ const schema = [
 ];
 ---
 
-<Base title={entry.data.title} description={entry.data.summary} schema={schema}>
-  <article class="wrap entry">
-    <header class="entry__head">
-      <p class="label">
-        Log {String(entry.data.log).padStart(3, '0')} · <time datetime={date}>{date}</time> · {entry.data.tag}
+<Base title={entry.data.title} description={entry.data.summary} schema={schema} theme="voyage">
+  <div class="lg-progress" aria-hidden="true"></div>
+
+  <article class="lg">
+    <header class="wrap lg-head">
+      <p class="lg-eyebrow">
+        <span>{port(entry.data.log)}</span>
+        <span>{entry.data.tag}</span>
       </p>
-      <h1 class="h2">{entry.data.title}</h1>
-      <p class="lead">{entry.data.summary}</p>
+      <h1 class="lg-title">{entry.data.title}</h1>
+      <p class="lg-summary">{entry.data.summary}</p>
+      <p class="lg-date">Logged on <time datetime={date}>{long}</time></p>
     </header>
-    <div class="entry__body prose">
-      <Content />
+
+    <div class="wrap">
+      <div class="lg-sheet">
+        <div class="lg-body">
+          <Content />
+        </div>
+        <p class="lg-sign">Written by {site.name}.</p>
+      </div>
     </div>
-    <p><a class="label label--text entry__back" href="/journal">← All entries</a></p>
+
+    <nav class="wrap lg-nav" aria-label="Other entries">
+      {
+        prev ? (
+          <a class="lg-nav__link" href={`/journal/${prev.id}`}>
+            <span class="lg-nav__dir">&larr; Previous, {port(prev.data.log)}</span>
+            <span class="lg-nav__title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span class="lg-nav__link lg-nav__link--end">
+            <span class="lg-nav__dir">First entry</span>
+            <span class="lg-nav__title">This is where the log begins.</span>
+          </span>
+        )
+      }
+      <a class="lg-nav__chart" href="/journal">All entries</a>
+      {
+        next ? (
+          <a class="lg-nav__link lg-nav__link--next" href={`/journal/${next.id}`}>
+            <span class="lg-nav__dir">Next, {port(next.data.log)} &rarr;</span>
+            <span class="lg-nav__title">{next.data.title}</span>
+          </a>
+        ) : (
+          <span class="lg-nav__link lg-nav__link--next lg-nav__link--end">
+            <span class="lg-nav__dir">Latest entry</span>
+            <span class="lg-nav__title">The next entry is not written yet.</span>
+          </span>
+        )
+      }
+    </nav>
   </article>
 </Base>
 
 <style>
-  .entry {
-    display: grid;
-    gap: var(--space-7);
-    padding-block: var(--space-9);
+  .lg {
+    padding-block: var(--space-9) var(--section-gap);
+    background: var(--vy-maroon);
   }
-  .entry__head {
+
+  /* reading progress under the header */
+  .lg-progress {
+    position: sticky;
+    top: calc(var(--header-h) + var(--hairline));
+    z-index: 10;
+    height: var(--space-1);
+    background: color-mix(in srgb, var(--vy-gold) 25%, var(--vy-maroon-deep));
+    transform-origin: left;
+  }
+
+  .lg-head {
     display: grid;
     gap: var(--space-5);
+    justify-items: center;
+    text-align: center;
+    padding-bottom: var(--space-8);
   }
-  .entry__back {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-min);
+  .lg-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    font-family: var(--font-vy-display);
+    font-size: var(--type-body);
+    color: var(--vy-gold);
   }
-  /* lab-note headings: small mono labels above ruled blocks */
-  .entry__body :global(h2) {
-    margin-top: var(--space-7);
-    padding-top: var(--space-4);
-    border-top: var(--hairline) solid var(--line);
-    font-family: var(--font-mono);
-    font-size: var(--type-label);
-    line-height: var(--lh-label);
-    letter-spacing: var(--track-label);
-    font-weight: var(--weight-medium);
-    text-transform: uppercase;
+  .lg-title {
+    max-width: 18ch;
+    font-family: var(--font-vy-display);
+    font-weight: var(--weight-regular);
+    font-size: var(--type-mega);
+    line-height: var(--lh-display);
+    text-wrap: balance;
+  }
+  .lg-summary {
+    max-width: var(--measure);
+    font-size: var(--type-statement);
+    line-height: var(--lh-statement);
+    font-style: italic;
     color: var(--muted);
+    text-wrap: balance;
   }
-  .entry__body :global(ul) {
+  .lg-date {
+    font-style: italic;
+    color: var(--vy-gold);
+  }
+
+  .lg-sheet {
+    position: relative;
+    max-width: calc(var(--measure) + var(--space-10) * 1.5);
+    margin-inline: auto;
+    padding: clamp(var(--space-6), 7vw, var(--space-10));
+    background: var(--vy-parchment);
+    color: var(--vy-ink);
+    border: var(--hairline) solid var(--vy-gold);
+    outline: var(--hairline) solid var(--vy-ink);
+    outline-offset: calc(var(--space-2) * -1);
+    box-shadow: 0 var(--space-6) var(--space-9) color-mix(in srgb, var(--vy-maroon-deep) 70%, transparent);
+  }
+  .lg-body {
+    max-width: var(--measure);
+    margin-inline: auto;
+    font-size: var(--type-body-l);
+    line-height: var(--lh-body-l);
+  }
+  .lg-body > :global(* + *) {
+    margin-top: var(--space-4);
+  }
+  .lg-body > :global(p:first-of-type::first-letter) {
+    float: left;
+    margin: var(--space-1) var(--space-3) 0 0;
+    font-family: var(--font-vy-display);
+    font-size: calc(var(--type-h2) * 1.3);
+    line-height: 0.8;
+    color: var(--vy-maroon);
+  }
+  .lg-body :global(h2) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+    font-family: var(--font-vy-display);
+    font-weight: var(--weight-regular);
+    font-size: var(--type-h3);
+    color: var(--vy-maroon);
+  }
+  .lg-body :global(h2::after) {
+    content: '';
+    flex: 1;
+    height: var(--hairline);
+    background: color-mix(in srgb, var(--vy-maroon) 40%, transparent);
+  }
+  .lg-body :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .lg-body :global(ul) {
     display: grid;
     gap: var(--space-2);
-    padding-left: var(--space-5);
-    list-style: square;
+    padding-left: var(--space-6);
+    list-style: none;
   }
-  .entry__body :global(li::marker) {
-    color: var(--accent);
+  .lg-body :global(li) {
+    position: relative;
+  }
+  .lg-body :global(li::before) {
+    content: '\2767';
+    position: absolute;
+    left: calc(var(--space-5) * -1);
+    color: var(--vy-maroon-soft);
+  }
+  .lg-body :global(a) {
+    color: var(--vy-maroon);
+  }
+  .lg-sign {
+    max-width: var(--measure);
+    margin: var(--space-8) auto 0;
+    text-align: right;
+    font-style: italic;
+    color: var(--vy-ink-soft);
+  }
+
+  .lg-nav {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-9);
+  }
+  .lg-nav__link {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border: var(--hairline) solid var(--line);
+    color: var(--vy-parchment);
+    text-decoration: none;
+    transition: border-color var(--dur-2) var(--ease-mech), background var(--dur-2) var(--ease-mech);
+  }
+  a.lg-nav__link:hover {
+    border-color: var(--vy-gold);
+    background: color-mix(in srgb, var(--vy-maroon-soft) 50%, transparent);
+  }
+  .lg-nav__link--end {
+    color: var(--muted);
+    border-style: dashed;
+  }
+  .lg-nav__dir {
+    font-family: var(--font-vy-display);
+    color: var(--vy-gold);
+  }
+  .lg-nav__title {
+    font-size: var(--type-h3);
+    line-height: var(--lh-h3);
+    font-style: italic;
+  }
+  .lg-nav__chart {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tap-min);
+    padding: var(--space-2) var(--space-5);
+    border: var(--hairline) solid var(--vy-gold);
+    font-family: var(--font-vy-display);
+    color: var(--vy-parchment);
+    text-decoration: none;
+  }
+  .lg-nav__chart:hover {
+    background: var(--vy-gold);
+    color: var(--vy-ink);
+  }
+  @media (min-width: 60rem) {
+    .lg-nav {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+    }
+    .lg-nav__link--next {
+      text-align: right;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    :global(.motion-ok) .lg-progress {
+      background: var(--vy-gold);
+      animation: lg-read linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes lg-read {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
 </style>

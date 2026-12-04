@@ -1,29 +1,274 @@
 ---
+import '@fontsource/libre-caslon-text/latin-400';
+import '@fontsource/libre-caslon-text/latin-400-italic';
+import '@fontsource/libre-caslon-text/latin-700';
+import '@fontsource/libre-franklin/latin-400.css';
+import '@fontsource/libre-franklin/latin-600.css';
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
 import { site } from '../data/site';
+
+const updated = '2026-11-14';
+const updatedLong = '14 November 2026';
+const clauses = [
+  {
+    title: 'What we collect',
+    body: 'If you join early access, we collect the email address you enter and which page you signed up from. Nothing else is asked for.',
+  },
+  {
+    title: 'Where it goes',
+    body: 'Form submissions are processed and stored by Formspree, our form provider, and delivered to our inbox. We do not sell or share your address.',
+  },
+  {
+    title: 'What we use it for',
+    body: 'Updates about the Angosta One build, and notice when there is something to order. Every email will include a way to unsubscribe.',
+  },
+  {
+    title: 'Analytics',
+    body: 'We use Vercel Web Analytics to count page views. It does not use cookies and does not identify individual visitors.',
+  },
+];
 ---
 
-<Base title="Privacy" description="What Echelis Audio collects when you join early access, where it goes, and how to have it removed.">
-  <PageHead label="Last updated 2026-11-14" title="Privacy" />
-  <section class="section">
-    <div class="wrap prose">
-      <h2 class="h3">What we collect</h2>
-      <p>If you join early access, we collect the email address you enter and which page you signed up from. Nothing else is asked for.</p>
-      <h2 class="h3">Where it goes</h2>
-      <p>Form submissions are processed and stored by Formspree, our form provider, and delivered to our inbox. We do not sell or share your address.</p>
-      <h2 class="h3">What we use it for</h2>
-      <p>Updates about the Angosta One build, and notice when there is something to order. Every email will include a way to unsubscribe.</p>
-      <h2 class="h3">Analytics</h2>
-      <p>We use Vercel Web Analytics to count page views. It does not use cookies and does not identify individual visitors.</p>
-      <h2 class="h3">Removal</h2>
-      <p>To see, correct or delete what we hold about you, email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+<Base
+  title="Privacy"
+  description="What Echelis Audio collects when you join early access, where it goes, and how to have it removed."
+  theme="letter"
+>
+  <section class="lt-hero" aria-labelledby="lt-title">
+    <div class="wrap lt-hero__in">
+      <p class="lt-eyebrow">Last updated <time datetime={updated}>{updatedLong}</time></p>
+      <h1 class="lt-title" id="lt-title">Privacy</h1>
+      <p class="lt-lead">A short letter about the one thing we keep: the email address you give us.</p>
+    </div>
+
+    <figure class="lt-env">
+      <img
+        class="lt-env__photo"
+        src="/img/art/letter.webp"
+        alt="A folded letter from 1838, addressed by hand, with postmarks."
+        width="1280"
+        height="578"
+        decoding="async"
+      />
+      <figcaption class="lt-env__credit">
+        Letter from Vienna to Debrecen, 1838. Photo: Jacquesverlaeken, <a href="https://commons.wikimedia.org/wiki/File:1838_Wien_Debreczin_Stampless_cover.jpg" rel="noopener">Wikimedia Commons</a>, CC0.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="lt-desk">
+    <div class="wrap">
+      <article class="lt-letter" aria-labelledby="lt-letter-title">
+        <header class="lt-letter__head">
+          <div>
+            <p class="lt-letter__from">{site.name}</p>
+            <p class="lt-letter__addr"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          </div>
+        </header>
+
+        <p class="lt-letter__date"><time datetime={updated}>{updatedLong}</time></p>
+        <h2 class="lt-letter__salute" id="lt-letter-title">Dear reader,</h2>
+        <p class="lt-letter__intro">Here is everything we do with your information, in full. It is short because there is not much of it.</p>
+
+        <ol class="lt-clauses">
+          {
+            clauses.map((clause, i) => (
+              <li class="lt-clause">
+                <h3 class="lt-clause__title">
+                  <span class="lt-clause__n">{i + 1}.</span> {clause.title}
+                </h3>
+                <p>{clause.body}</p>
+              </li>
+            ))
+          }
+          <li class="lt-clause">
+            <h3 class="lt-clause__title">
+              <span class="lt-clause__n">{clauses.length + 1}.</span> Removal
+            </h3>
+            <p>
+              To see, correct or delete what we hold about you, email <a href={`mailto:${site.email}`}>{site.email}</a>.
+            </p>
+          </li>
+        </ol>
+
+        <footer class="lt-sign">
+          <p>Yours,</p>
+          <p class="lt-sign__name">Echelis Audio</p>
+        </footer>
+      </article>
     </div>
   </section>
 </Base>
 
 <style>
-  .prose h2 {
+  /* ---------- hero ---------- */
+  .lt-hero {
+    background: var(--lt-ivory);
+  }
+  .lt-hero__in {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: center;
+    padding-block: var(--space-9) var(--space-7);
+    text-align: center;
+  }
+  .lt-eyebrow {
+    font-family: var(--font-lt-body);
+    font-size: var(--type-label);
+    font-weight: 600;
+    letter-spacing: var(--track-label-s);
+    text-transform: uppercase;
+    color: var(--lt-wax);
+  }
+  .lt-title {
+    font-family: var(--font-lt-display);
+    font-weight: 700;
+    font-size: var(--type-mega);
+    line-height: var(--lh-display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .lt-lead {
+    max-width: var(--measure-narrow);
+    font-size: var(--type-body-l);
+    line-height: var(--lh-body-l);
+    color: var(--muted);
+  }
+
+  /* ---------- envelope ---------- */
+  .lt-env {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    padding: var(--space-8) var(--gutter) var(--space-9);
+  }
+  .lt-env__photo {
+    width: min(100%, 48rem);
+    height: auto;
+    box-shadow: 0 var(--space-5) var(--space-8) color-mix(in srgb, var(--lt-navy) 18%, transparent);
+  }
+  .lt-env__credit {
+    font-size: var(--type-label-s);
+    color: var(--muted);
+    text-align: center;
+  }
+  .lt-env__credit a {
+    color: inherit;
+  }
+
+  /* ---------- the letter ---------- */
+  .lt-desk {
+    padding-block: var(--space-8) var(--section-gap);
+    background: var(--lt-ivory);
+  }
+  .lt-letter {
+    position: relative;
+    max-width: calc(var(--measure) + var(--space-10) * 1.5);
+    margin-inline: auto;
+    padding: clamp(var(--space-6), 7vw, var(--space-10));
+    background: var(--lt-paper);
+    box-shadow:
+      0 var(--hairline) 0 var(--lt-envelope),
+      0 var(--space-2) 0 calc(var(--hairline) * -1) var(--lt-paper),
+      0 var(--space-2) 0 0 var(--lt-envelope),
+      0 var(--space-7) var(--space-9) color-mix(in srgb, var(--lt-navy) 16%, transparent);
+  }
+  .lt-letter__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--space-5);
+    padding-bottom: var(--space-6);
+    border-bottom: var(--hairline) solid var(--line);
+  }
+  .lt-letter__from {
+    font-family: var(--font-lt-display);
+    font-weight: 700;
+    font-size: var(--type-h3);
+  }
+  .lt-letter__addr a {
+    color: var(--muted);
+  }
+  .lt-letter__date {
     margin-top: var(--space-6);
+    text-align: right;
+    font-family: var(--font-lt-display);
+    font-style: italic;
+    color: var(--muted);
+  }
+  .lt-letter__salute {
+    margin-top: var(--space-6);
+    font-family: var(--font-lt-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: var(--type-h2);
+    line-height: var(--lh-heading);
+  }
+  .lt-letter__intro {
+    margin-top: var(--space-5);
+    max-width: var(--measure);
+    font-size: var(--type-body-l);
+    line-height: var(--lh-body-l);
+  }
+  .lt-clauses {
+    display: grid;
+    gap: var(--space-7);
+    margin-top: var(--space-8);
+  }
+  .lt-clause {
+    display: grid;
+    gap: var(--space-3);
+    max-width: var(--measure);
+  }
+  .lt-clause p {
+    color: color-mix(in srgb, var(--lt-navy) 85%, var(--lt-paper));
+  }
+  .lt-clause a {
+    color: var(--lt-wax);
+  }
+  .lt-clause__title {
+    font-family: var(--font-lt-display);
+    font-weight: 700;
+    font-size: var(--type-h3);
+    line-height: var(--lh-h3);
+  }
+  .lt-clause__n {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--lt-wax);
+  }
+  .lt-sign {
+    display: grid;
+    justify-items: end;
+    gap: var(--space-2);
+    margin-top: var(--space-9);
+    font-family: var(--font-lt-display);
+    font-style: italic;
+    color: var(--muted);
+  }
+  .lt-sign__name {
+    font-weight: 700;
+    font-size: var(--type-statement);
+    line-height: var(--lh-statement);
+    color: var(--lt-navy);
+  }
+
+  /* ---------- motion ---------- */
+  @supports (animation-timeline: view()) {
+    :global(.motion-ok) .lt-env__photo {
+      animation: lt-land linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 50%;
+    }
+  }
+  @keyframes lt-land {
+    from {
+      opacity: 0.3;
+      transform: translateY(var(--space-8)) rotate(-6deg) scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>

@@ -264,14 +264,8 @@ a:hover {
   cursor: pointer;
   transition: transform var(--dur-1) var(--ease-switch);
 }
-.btn:hover .btn__arrow {
-  transform: translateX(var(--space-1));
-}
 .btn:active {
   transform: translateY(var(--hairline));
-}
-.btn__arrow {
-  transition: transform var(--dur-1) var(--ease-mech);
 }
 .btn[disabled] {
   opacity: var(--dim);
@@ -308,4 +302,182 @@ a:hover {
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ------------------------------------------------------------------------
+   Page themes. Every page except home sets `data-theme` on <main>; the
+   header and footer sit outside <main> and keep the brand tokens above.
+   Each theme defines its own palette and type, then re-points the shared
+   tokens so shared components (signup form, spec sheet) follow the theme.
+   ------------------------------------------------------------------------ */
+:root {
+  --type-mega: clamp(3.5rem, 13vw, 12rem);
+  --type-giant: clamp(4rem, 17vw, 17rem);
+  --type-statement: clamp(1.75rem, 4.2vw, 3.75rem);
+  --lh-statement: 1.12;
+  --radius-m: 0.75rem;
+  --radius-l: 1.5rem;
+  --radius-pill: 999px;
+  --dur-5: 1800ms;
+  --dur-loop: 24s;
+}
+
+main[data-theme] {
+  display: block;
+  overflow: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+/* Home: the brand page, recoloured with the Coolors amber gradient
+   (CC5803 · E2711D · FF9505 · FFB627 · FFC971). The background stays
+   near-black; only the accent, greys and signal colours turn warm. */
+[data-theme='amber'] {
+  --am-1: #cc5803;
+  --am-2: #e2711d;
+  --am-3: #ff9505;
+  --am-4: #ffb627;
+  --am-5: #ffc971;
+
+  --surface: color-mix(in srgb, var(--am-1) 9%, #0e0e0d);
+  --line: color-mix(in srgb, var(--am-1) 24%, #0e0e0d);
+  --line-strong: color-mix(in srgb, var(--am-2) 55%, #0e0e0d);
+  --text: color-mix(in srgb, var(--am-5) 22%, #f6f1e8);
+  --muted: color-mix(in srgb, var(--am-5) 62%, #0e0e0d);
+  --accent: var(--am-3);
+  --signal-low: var(--am-1);
+  --signal-mid: var(--am-3);
+  --signal-high: var(--am-5);
+}
+main[data-theme='amber'] {
+  /* the 3D stage pins with position: sticky; leave its ancestors unclipped */
+  overflow: visible;
+}
+
+/* Journal: a voyage log. Maroon sea, parchment charts, gold leaf. */
+[data-theme='voyage'] {
+  --vy-maroon: #4a1420;
+  --vy-maroon-deep: #2f0c14;
+  --vy-maroon-soft: #6b2230;
+  --vy-parchment: #f1e4c6;
+  --vy-parchment-dark: #e2cc9e;
+  --vy-ink: #3a1017;
+  --vy-ink-soft: #6e4a3d;
+  --vy-gold: #d4ad62;
+  --vy-sea: #8fa39a;
+  --font-vy-display: 'IM Fell English SC', 'Iowan Old Style', Georgia, serif;
+  --font-vy-body: 'EB Garamond', 'Iowan Old Style', Georgia, serif;
+
+  --bg: var(--vy-maroon);
+  --surface: var(--vy-parchment);
+  --line: color-mix(in srgb, var(--vy-gold) 40%, transparent);
+  --line-strong: var(--vy-gold);
+  --text: var(--vy-parchment);
+  --muted: color-mix(in srgb, var(--vy-parchment) 72%, var(--vy-maroon));
+  --accent: var(--vy-gold);
+  --accent-ink: var(--vy-ink);
+  --font-sans: var(--font-vy-body);
+  --font-mono: var(--font-vy-display);
+}
+
+/* About: a cyberpunk crew manifest. Indigo night, neon, holo foil. */
+[data-theme='neon'] {
+  /* sampled from the Kabukichō photo in the hero */
+  --nn-night: #191413;
+  --nn-night-deep: #120e0d;
+  --nn-soot: #241c1a;
+  --nn-red: #ff273e;
+  --nn-amber: #f0a31e;
+  --nn-lamp: #eedd16;
+  --nn-ink: #f1ece4;
+  --nn-ink-soft: #b5aba0;
+  --font-nn-display: 'Dela Gothic One', 'Arial Black', sans-serif;
+  --font-nn-body: 'Zen Kaku Gothic New', 'Segoe UI', sans-serif;
+  --font-nn-mono: var(--font-nn-body);
+
+  --bg: var(--nn-night);
+  --surface: var(--nn-soot);
+  --line: color-mix(in srgb, var(--nn-ink) 14%, transparent);
+  --line-strong: color-mix(in srgb, var(--nn-ink) 40%, transparent);
+  --text: var(--nn-ink);
+  --muted: var(--nn-ink-soft);
+  --accent: var(--nn-red);
+  --accent-ink: var(--nn-night-deep);
+  --font-sans: var(--font-nn-body);
+  --font-mono: var(--font-nn-mono);
+}
+
+/* Privacy: a sealed letter. Ivory paper, navy ink, red wax. */
+[data-theme='letter'] {
+  --lt-ivory: #f3ecdc;
+  --lt-paper: #fcf8ef;
+  --lt-envelope: #e6d8b8;
+  --lt-envelope-dark: #d3c094;
+  --lt-navy: #1d2a4d;
+  --lt-navy-soft: #56618a;
+  --lt-wax: #a3222d;
+  --lt-wax-light: #cf4a52;
+  --font-lt-display: 'Libre Caslon Text', Georgia, serif;
+  --font-lt-body: 'Libre Franklin', 'Segoe UI', sans-serif;
+
+  --bg: var(--lt-ivory);
+  --surface: var(--lt-paper);
+  --line: color-mix(in srgb, var(--lt-navy) 18%, transparent);
+  --line-strong: var(--lt-navy-soft);
+  --text: var(--lt-navy);
+  --muted: var(--lt-navy-soft);
+  --accent: var(--lt-wax);
+  --accent-ink: var(--lt-paper);
+  --font-sans: var(--font-lt-body);
+  --font-mono: var(--font-lt-body);
+  color-scheme: light;
+}
+
+/* Thanks: an admission ticket at sunset. */
+[data-theme='ticket'] {
+  --tk-coral: #ff6a4d;
+  --tk-tangerine: #ffa23a;
+  --tk-orchid: #c23f8f;
+  --tk-plum: #4f2a87;
+  --tk-paper: #fff3df;
+  --tk-ink: #3b1450;
+  --tk-ink-soft: #7a4f86;
+  --font-tk-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-tk-body: 'Barlow', 'Segoe UI', sans-serif;
+
+  --bg: var(--tk-coral);
+  --surface: var(--tk-paper);
+  --line: color-mix(in srgb, var(--tk-ink) 25%, transparent);
+  --line-strong: var(--tk-ink);
+  --text: var(--tk-ink);
+  --muted: color-mix(in srgb, var(--tk-ink) 85%, var(--tk-coral));
+  --accent: var(--tk-ink);
+  --accent-ink: var(--tk-paper);
+  --font-sans: var(--font-tk-body);
+  --font-mono: var(--font-tk-body);
+}
+
+/* 404: lost in orbit. Deep navy space, starlight, aurora mint. */
+[data-theme='orbit'] {
+  --ob-space: #0f1a4f;
+  --ob-space-deep: #0a1240;
+  --ob-nebula: #3a2a8c;
+  --ob-star: #fff6d6;
+  --ob-ink: #e7ecff;
+  --ob-ink-soft: #9fb0e2;
+  --ob-aurora: #7af2c8;
+  --font-ob-display: 'Unbounded', 'Segoe UI', sans-serif;
+  --font-ob-mono: 'Azeret Mono', ui-monospace, monospace;
+
+  --bg: var(--ob-space);
+  --surface: var(--ob-space-deep);
+  --line: color-mix(in srgb, var(--ob-ink) 20%, transparent);
+  --line-strong: var(--ob-ink-soft);
+  --text: var(--ob-ink);
+  --muted: var(--ob-ink-soft);
+  --accent: var(--ob-aurora);
+  --accent-ink: var(--ob-space-deep);
+  --font-sans: var(--font-ob-mono);
+  --font-mono: var(--font-ob-mono);
 }

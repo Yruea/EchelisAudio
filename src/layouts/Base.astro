@@ -10,8 +10,10 @@ interface Props {
   stage?: boolean;
   noindex?: boolean;
   schema?: Record<string, unknown>[];
+  /** Page theme for <main> (see the page themes in global.css). */
+  theme?: 'amber' | 'voyage' | 'neon' | 'letter' | 'ticket' | 'orbit';
 }
-const { title, description = site.description, stage = false, noindex = false, schema = [] } = Astro.props;
+const { title, description = site.description, stage = false, noindex = false, schema = [], theme } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '');
 const canonical = new URL(path || '/', site.url).href;
 const fullTitle = title === site.name ? `${site.name}: ${product.name}, built in the open` : `${title} · ${site.name}`;
@@ -73,6 +75,13 @@ const organization = {
       )
     }
     <script is:inline>
+      // Scroll-linked page animations run only with JS on and motion allowed.
+      try {
+        if (matchMedia('(prefers-reduced-motion: no-preference)').matches)
+          document.documentElement.classList.add('motion-ok');
+      } catch (e) {}
+    </script>
+    <script is:inline>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script is:inline defer src="/_vercel/insights/script.js"></script>
@@ -80,7 +89,7 @@ const organization = {
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <Header />
-    <main id="main">
+    <main id="main" data-theme={theme}>
       <slot />
     </main>
     <Footer />

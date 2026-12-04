@@ -1,6 +1,7 @@
 ---
+// Product page laid out as a datasheet: one product image, then every fact
+// in labelled blocks. Layout reference: Teenage Engineering's product pages.
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
 import SpecSheet from '../components/SpecSheet.astro';
 import EarlyAccess from '../components/EarlyAccess.astro';
 import { faqs, parts, product, site } from '../data/site';
@@ -27,94 +28,139 @@ const schema = [
   title={product.name}
   description="The Angosta One is a hybrid in-ear monitor in development at Echelis Audio. See the open spec sheet, the five parts, and what is still undecided."
   schema={schema}
+  theme="amber"
 >
-  <PageHead
-    label={`EA-01 / ${product.status}`}
-    title={product.name}
-    lead="A hybrid in-ear monitor. Our first product, and not finished."
-  />
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section__head">
-        <p class="label">01 — Specification</p>
-        <h2 class="h2">The sheet so far.</h2>
-        <p class="lead">Every row marked "to be confirmed" is a decision we have not made or a number we have not measured.</p>
-      </div>
-      <SpecSheet />
+  <section class="ds-hero" aria-labelledby="ds-title">
+    <div class="wrap ds-hero__in">
+      <figure class="ds-hero__fig">
+        <picture>
+          <source srcset="/img/hero-poster.avif" type="image/avif" />
+          <img src="/img/hero-poster.webp" alt="Concept render of the Angosta One in-ear monitor." width="760" height="559" decoding="async" fetchpriority="high" />
+        </picture>
+        <figcaption class="label label--s">Concept model. Not the final design.</figcaption>
+      </figure>
+      <p class="label">{product.type}, {product.status.toLowerCase()}</p>
+      <h1 class="ds-title" id="ds-title">{product.name}</h1>
+      <p class="lead ds-hero__lead">Our first product, and not finished. This page is what we know so far.</p>
+      <p><a class="btn" href="#early-access">Join early access</a></p>
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section__head">
-        <p class="label">02 — Design notes</p>
-        <h2 class="h2">Part by part.</h2>
+  <div class="wrap ds">
+    <section class="ds-block" aria-labelledby="ds-spec">
+      <h2 class="label ds-block__name" id="ds-spec">Specification</h2>
+      <div class="ds-block__body">
+        <p class="ds-block__note">Every row marked "to be confirmed" is a decision we have not made or a number we have not measured.</p>
+        <SpecSheet />
       </div>
-      <ol class="notes">
+    </section>
+
+    <section class="ds-block" aria-labelledby="ds-parts">
+      <h2 class="label ds-block__name" id="ds-parts">Components</h2>
+      <dl class="rows ds-block__body">
         {
           parts.map((part) => (
-            <li class="note">
-              <p class="label">
-                <span class="note__index">{part.index}</span> {part.code} / {part.name}
-              </p>
-              <div class="prose">
-                <p class="note__line">{part.line}</p>
-                <p class="note__more">{part.note}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" id="faq">
-    <div class="wrap">
-      <div class="section__head">
-        <p class="label">03 — Questions</p>
-        <h2 class="h2">Asked so far.</h2>
-      </div>
-      <dl class="rows">
-        {
-          faqs.map((item) => (
             <div class="row">
-              <dt class="h3">{item.q}</dt>
-              <dd class="prose">{item.a}</dd>
+              <dt class="ds-term">{part.name}</dt>
+              <dd class="ds-def">
+                <p>{part.line}</p>
+                <p class="ds-def__more">{part.note}</p>
+              </dd>
             </div>
           ))
         }
       </dl>
-    </div>
-  </section>
+    </section>
 
-  <EarlyAccess index="04" source="product" />
+    <section class="ds-block" id="faq" aria-labelledby="ds-faq">
+      <h2 class="label ds-block__name" id="ds-faq">Questions</h2>
+      <dl class="rows ds-block__body">
+        {
+          faqs.map((item) => (
+            <div class="row">
+              <dt class="ds-term">{item.q}</dt>
+              <dd class="ds-def ds-def__more">{item.a}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
+
+  <EarlyAccess source="product" />
 </Base>
 
 <style>
-  .notes {
-    border-top: var(--hairline) solid var(--line);
-  }
-  .note {
+  /* ---------- hero: one image, centred ---------- */
+  .ds-hero__in {
     display: grid;
-    gap: var(--space-4);
-    padding-block: var(--space-5);
-    border-bottom: var(--hairline) solid var(--line);
+    justify-items: center;
+    gap: var(--space-5);
+    padding-block: var(--space-8) var(--space-9);
+    text-align: center;
   }
-  .note__index {
-    color: var(--accent);
+  .ds-hero__fig {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+    width: min(100%, 36rem);
+    margin-bottom: var(--space-5);
   }
-  .note__line {
-    font-size: var(--type-body-l);
-    line-height: var(--lh-body-l);
+  .ds-hero__fig img {
+    width: 100%;
+    height: auto;
   }
-  .note__more {
+  .ds-title {
+    font-size: var(--type-h2);
+    line-height: var(--lh-display);
+    letter-spacing: var(--track-display);
+    font-weight: var(--weight-bold);
+  }
+  .ds-hero__lead {
     color: var(--muted);
   }
+
+  /* ---------- datasheet blocks: name left, facts right ---------- */
+  .ds {
+    padding-bottom: var(--section-gap);
+  }
+  .ds-block {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-7);
+    border-top: var(--hairline) solid var(--line-strong);
+  }
   @media (min-width: 60rem) {
-    .note {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    .ds-block {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: var(--space-8);
     }
+  }
+  .ds-block__name {
+    color: var(--accent);
+  }
+  .ds-block__note {
+    max-width: var(--measure);
+    margin-bottom: var(--space-5);
+    color: var(--muted);
+  }
+  /* the block already draws the top rule */
+  .ds-block > .rows {
+    border-top: 0;
+  }
+  .ds-block > .rows > .row:first-child {
+    padding-top: 0;
+  }
+  .ds-term {
+    font-weight: var(--weight-bold);
+  }
+  .ds-def {
+    display: grid;
+    gap: var(--space-3);
+    max-width: var(--measure);
+  }
+  .ds-def__more {
+    color: var(--muted);
   }
   @media (max-width: 47.99rem) {
     .row {
