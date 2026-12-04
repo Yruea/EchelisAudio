@@ -294,10 +294,11 @@ a:hover {
   }
 }
 
+/* The home 3D stage is exempt: it always plays at normal speed. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *:not([data-stage] *),
+  *:not([data-stage] *)::before,
+  *:not([data-stage] *)::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;

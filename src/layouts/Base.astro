@@ -62,13 +62,11 @@ const organization = {
     {
       stage && (
         <script is:inline>
-          // Turn on the pinned 3D stage before first paint, only when motion is
-          // allowed and WebGL exists. Otherwise the static layout stays.
+          // Turn on the pinned 3D stage before first paint whenever WebGL exists.
+          // The owners chose to play it even with reduced motion on (Dec 2026).
+          // Without WebGL the static layout stays.
           try {
-            if (
-              matchMedia('(prefers-reduced-motion: no-preference)').matches &&
-              document.createElement('canvas').getContext('webgl2')
-            )
+            if (document.createElement('canvas').getContext('webgl2'))
               document.documentElement.classList.add('stage-on');
           } catch (e) {}
         </script>

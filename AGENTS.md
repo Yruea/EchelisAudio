@@ -11,7 +11,7 @@ The Echelis Audio website: a static Astro site deployed on Vercel. See `README.m
 - Product name is **Angosta One**. Brand in running text is "Echelis" or "Echelis Audio"; the wordmark is all caps.
 - All styling goes through the design tokens in `src/styles/global.css`. No hard-coded colours, sizes or durations in components.
 - The accent colour covers at most 5% of any screen. The three-colour gradient is used only on the frequency line.
-- Pages must be readable with JavaScript disabled, and motion must respect `prefers-reduced-motion`.
+- Pages must be readable with JavaScript disabled, and motion must respect `prefers-reduced-motion`. One exception, by the owners' choice: the home page 3D stage plays whenever WebGL2 exists, reduced motion or not.
 
 ## Key files
 
