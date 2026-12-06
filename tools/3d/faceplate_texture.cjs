@@ -10,6 +10,8 @@
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
+const { contours } = require('d3-contour');
+const simplify = require('simplify-js');
 
 const [ref, out] = process.argv.slice(2);
 const shape = JSON.parse(fs.readFileSync(path.join(__dirname, 'angosta_shape.json'), 'utf8'));
@@ -68,6 +70,115 @@ function camo(w, h, seed) {
   return buf;
 }
 
+// ---------- dragon vectorisation
+// 1. upscale the dragon area of the render, smooth it, keep the red pixels
+// 2. grow facets: neighbouring pixels join a facet while their colour stays
+//    close to it, so each flat-shaded triangle becomes one region
+// 3. fold specks into their closest neighbour, then trace and simplify each
+//    facet's outline and fill it with the facet's own mean colour
+async function vectoriseDragon(refPath) {
+  const D = shape.dragon; // region of the render that holds the dragon
+  const U = 4;
+  const W = D.size * U;
+  const img = await sharp(refPath).removeAlpha().extract({ left: D.x, top: D.y, width: D.size, height: D.size }).resize(W, W, { kernel: 'lanczos3' }).median(7).raw().toBuffer();
+  const px = W * W;
+  const isRed = new Uint8Array(px);
+  for (let i = 0; i < px; i++) {
+    const r = img[3 * i], g = img[3 * i + 1], b = img[3 * i + 2];
+    isRed[i] = r > 38 && r - Math.max(g, b) > 28 ? 1 : 0;
+  }
+  const dist = (i, c) => Math.hypot(img[3 * i] - c[0], img[3 * i + 1] - c[1], img[3 * i + 2] - c[2]);
+  const comp = new Int32Array(px).fill(-1);
+  const regions = [];
+  const stack = [];
+  const nbrs = (j) => {
+    const x = j % W, out = [];
+    if (x > 0) out.push(j - 1);
+    if (x < W - 1) out.push(j + 1);
+    if (j >= W) out.push(j - W);
+    if (j < px - W) out.push(j + W);
+    return out;
+  };
+  for (let i = 0; i < px; i++) {
+    if (!isRed[i] || comp[i] >= 0) continue;
+    const id = regions.length;
+    const sum = [img[3 * i], img[3 * i + 1], img[3 * i + 2]];
+    let n = 1;
+    comp[i] = id;
+    stack.push(i);
+    while (stack.length) {
+      const j = stack.pop();
+      const mean = [sum[0] / n, sum[1] / n, sum[2] / n];
+      for (const q of nbrs(j)) {
+        if (!isRed[q] || comp[q] >= 0) continue;
+        if (dist(q, mean) > 22) continue;
+        if (Math.hypot(img[3 * q] - img[3 * j], img[3 * q + 1] - img[3 * j + 1], img[3 * q + 2] - img[3 * j + 2]) > 6) continue;
+        comp[q] = id;
+        sum[0] += img[3 * q]; sum[1] += img[3 * q + 1]; sum[2] += img[3 * q + 2];
+        n++;
+        stack.push(q);
+      }
+    }
+    regions.push({ id, n, sum, alive: true });
+  }
+  // fold small regions into the most similar neighbour
+  const MIN = 1400; // pixels at 4x (about 90 pixels of the render)
+  const pixelsOf = new Map();
+  for (let i = 0; i < px; i++) if (comp[i] >= 0) { const r = comp[i]; if (!pixelsOf.has(r)) pixelsOf.set(r, []); pixelsOf.get(r).push(i); }
+  const order = regions.filter((r) => r.n < MIN).sort((a, b) => a.n - b.n);
+  for (const r of order) {
+    if (!r.alive) continue;
+    const mine = pixelsOf.get(r.id) || [];
+    const touch = new Map();
+    for (const j of mine) for (const q of nbrs(j)) { const c = comp[q]; if (c >= 0 && c !== r.id) touch.set(c, (touch.get(c) || 0) + 1); }
+    const mean = r.sum.map((v) => v / r.n);
+    let best = -1, bd = Infinity;
+    for (const [c, edge] of touch) {
+      const o = regions[c];
+      const om = o.sum.map((v) => v / o.n);
+      const d = Math.hypot(mean[0] - om[0], mean[1] - om[1], mean[2] - om[2]) - Math.min(edge, 400) * 0.02;
+      if (d < bd) { bd = d; best = c; }
+    }
+    if (best < 0) { r.alive = false; for (const j of mine) comp[j] = -1; continue; }
+    const o = regions[best];
+    for (const j of mine) comp[j] = best;
+    o.n += r.n; o.sum = o.sum.map((v, k) => v + r.sum[k]);
+    pixelsOf.get(best).push(...mine);
+    r.alive = false;
+  }
+  const facets = [];
+  for (const r of regions) {
+    if (!r.alive || r.n < MIN) continue;
+    let minx = W, miny = W, maxx = 0, maxy = 0;
+    for (const j of pixelsOf.get(r.id)) { const x = j % W, y = (j / W) | 0; if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y; }
+    facets.push({ id: r.id, n: r.n, minx, miny, maxx, maxy, colour: r.sum.map((v) => v / r.n) });
+  }
+  console.log('dragon facets', facets.length);
+  // trace, simplify and map to texture pixels
+  const toTexPx = (x, y) => [((D.x + x / U) - X0) * S, ((D.y + y / U) - Y0) * S];
+  const paths = [];
+  for (const f of facets.sort((a, b) => b.n - a.n)) {
+    const w = f.maxx - f.minx + 3, h = f.maxy - f.miny + 3;
+    const grid = new Float64Array(w * h);
+    for (let y = f.miny; y <= f.maxy; y++)
+      for (let x = f.minx; x <= f.maxx; x++) if (comp[y * W + x] === f.id) grid[(y - f.miny + 1) * w + (x - f.minx + 1)] = 1;
+    const [mp] = contours().size([w, h]).thresholds([0.5])(grid);
+    let d = '';
+    for (const poly of mp.coordinates)
+      for (const ring of poly) {
+        const pts = simplify(ring.map(([x, y]) => ({ x: x + f.minx - 1, y: y + f.miny - 1 })), 3.2, true);
+        if (pts.length < 3) continue;
+        d += 'M' + pts.map((p) => toTexPx(p.x, p.y).map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
+      }
+    // a touch more saturation and contrast keeps the facets readable on the faceplate
+    const [r, g, b] = f.colour;
+    const col = [Math.min(255, r * 1.08), g * 0.85, b * 0.9].map((v) => Math.round(v));
+    const fill = `rgb(${col.join(',')})`;
+    paths.push(`<path d="${d}" fill="${fill}" stroke="${fill}" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"/>`);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}">${paths.join('')}</svg>`;
+}
+
 (async () => {
   const C = N;
   const field = camo(C, C, 7);
@@ -76,16 +187,10 @@ function camo(w, h, seed) {
   field.forEach((t, i) => rgb.set(tones[t], i * 3));
   const camoImg = await sharp(rgb, { raw: { width: C, height: C, channels: 3 } }).blur(1.6).png().toBuffer();
 
-  // dragon: red pixels of the reference, with alpha from how red they are
-  const crop = await sharp(ref).removeAlpha().extract({ left: X0, top: Y0, width: SRC, height: SRC }).resize(N, N, { kernel: 'lanczos3' }).sharpen({ sigma: 1.1 }).raw().toBuffer();
-  const rgba = Buffer.alloc(N * N * 4);
-  for (let i = 0; i < N * N; i++) {
-    const r = crop[3 * i], g = crop[3 * i + 1], b = crop[3 * i + 2];
-    const red = r - Math.max(g, b);
-    const a = Math.max(0, Math.min(255, (red - 16) * 7));
-    rgba[4 * i] = r; rgba[4 * i + 1] = g; rgba[4 * i + 2] = b; rgba[4 * i + 3] = r > 34 ? a : 0;
-  }
-  const dragon = await sharp(rgba, { raw: { width: N, height: N, channels: 4 } }).png().toBuffer();
+  // dragon: rebuilt as flat-coloured polygons so the low-poly facets stay
+  // sharp at any size (see vectoriseDragon below)
+  const dragonSvg = await vectoriseDragon(ref);
+  const dragon = await sharp(Buffer.from(dragonSvg)).png().toBuffer();
 
   const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}"><polygon points="${pts(panel)}" fill="#fff"/></svg>`);
   const panelArt = await sharp(camoImg).composite([{ input: dragon }]).png().toBuffer();

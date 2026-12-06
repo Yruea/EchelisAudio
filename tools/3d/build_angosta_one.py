@@ -296,12 +296,12 @@ def project(ob, tree, direction, lift, fallback=None):
 
 # ---------------------------------------------------------------- the build
 SEG = 128  # samples around the outline
-WALL = 2.6  # straight shell wall under the faceplate
+WALL = 2.0  # straight shell wall under the faceplate
 FP_T = 1.6  # faceplate thickness at the edge
 NDIR = Vector((0.55, -0.08, -0.83)).normalized()  # nozzle axis
 R_NECK = 3.35  # tube radius where the shell becomes the nozzle
-NECK_TOP = Vector((3.3, -2.3, -10.2))  # centre of the ring where the body has become a tube
-BEND_R = 4.2  # radius of the elbow that turns the tube onto the nozzle axis (> R_NECK: no folds)
+NECK_TOP = Vector((3.0, -2.1, -7.6))  # centre of the ring where the body has become a tube
+BEND_R = 3.6  # radius of the elbow that turns the tube onto the nozzle axis (> R_NECK: no folds)
 
 
 def elbow():
@@ -320,7 +320,7 @@ def elbow():
 
 
 ELBOW = elbow()
-NOZZLE_BASE = ELBOW[-1][0] + NDIR * 0.6  # where the separate nozzle part starts
+NOZZLE_BASE = ELBOW[-1][0] + NDIR * 0.25  # where the separate nozzle part starts
 
 
 def build():
@@ -394,80 +394,98 @@ def build():
     plate = mesh_object("faceplate", bm, M["plate"], root, split=50)
     apply_all(plate)
 
-    # raised ANGOSTA band along the lower-left edge
-    out_px = catmull([Vector((p[0], p[1], 0)) for p in SHAPE["outline"]], 24)
-    start_px = Vector(SHAPE["band_inner"][-1] + [0])
-    end_px = Vector(SHAPE["band_inner"][0] + [0])
-    i_end = min(range(len(out_px)), key=lambda i: (out_px[i] - end_px).length)
-    i_start = min(range(len(out_px)), key=lambda i: (out_px[i] - start_px).length)
-    seg_px, i = [], i_end
-    while True:
-        seg_px.append(out_px[i])
-        if i == i_start:
-            break
-        i = (i + 1) % len(out_px)
-    outer_mm = [mm(p) for p in seg_px]
-    # pull the outer edge in from the rim (inward = toward the centre)
-    inset_mm = SHAPE["band_gap_px"] * K
-    outer_mm = [p + (C - p).normalized() * 0 for p in outer_mm]
-    outer_mm = [p - n * inset_mm for p, n in zip(outer_mm, [NOUT[min(range(SEG), key=lambda k: (OUTL[k] - p).length)] for p in outer_mm])]
-    # the traced inner edge sits a little close to the rim; widen the band toward the panel
-    inner_mm = [mm(p) + (C - mm(p)).normalized() * 0.35 for p in reversed(SHAPE["band_inner"])]
-    band_poly = ccw(chaikin(resample(outer_mm + inner_mm, 180), 2))
+    # raised ANGOSTA band: a crisp, angled strip along the lower-left edge.
+    # The outer edge follows the rim; the inner edge is two straight lines
+    # (the diagonal run and the bottom run) meeting at a sharp corner, and
+    # both ends are cut straight.
     tree = bvh(plate)
 
     def surface_z(p):
         hit, _, _, _ = tree.ray_cast(Vector((p.x, p.y, 10)), Vector((0, 0, -1)), 20)
         return hit.z if hit else FP_T
 
+    BAND = SHAPE["band"]
+    fine = ccw(resample(dense, 1024))
+    fine_n = normals_out(fine)
+    near = lambda px_: min(range(len(fine)), key=lambda k: (fine[k] - mm(px_)).length)
+    i_s, i_c, i_e = near(BAND["start"]), near(BAND["corner"]), near(BAND["end"])
+    walk, k = [], i_s
+    while True:
+        walk.append(k)
+        if k == i_e:
+            break
+        k = (k + 1) % len(fine)
+    if i_c not in walk:  # go the other way round
+        walk, k = [], i_s
+        while True:
+            walk.append(k)
+            if k == i_e:
+                break
+            k = (k - 1) % len(fine)
+    gap, Wb = BAND["gap_mm"], BAND["width_mm"]
+    outer = [fine[k] - fine_n[k] * gap for k in walk]
+    o_s, o_c, o_e = outer[0], outer[walk.index(i_c)], outer[-1]
+
+    def inward(a, b):
+        d = (b - a).normalized()
+        n = Vector((-d.y, d.x, 0))
+        return d, (n if n.dot(C - a) > 0 else -n)
+
+    d1, n1 = inward(o_s, o_c)
+    d2, n2 = inward(o_c, o_e)
+    p1, p2 = o_s + n1 * Wb, o_c + n2 * Wb
+    # intersection of the two inner lines: p1 + d1*t = p2 + d2*u
+    den = d1.x * d2.y - d1.y * d2.x
+    t_ = ((p2.x - p1.x) * d2.y - (p2.y - p1.y) * d2.x) / den
+    corner = p1 + d1 * t_
+    band_poly = ccw(outer + [o_e + n2 * Wb, corner, p1])
+
+    def band_ring(poly, lift, inset_d=0.0):
+        ring = offset(poly, inset_d) if inset_d else poly
+        return ring, [Vector((p.x, p.y, surface_z(p) + lift)) for p in ring]
+
     bm = bmesh.new()
-    lo = [bm.verts.new((p.x, p.y, surface_z(p) - 0.08)) for p in band_poly]
-    mid = [bm.verts.new((p.x, p.y, surface_z(p) + 0.1)) for p in band_poly]
-    top_ring = offset(band_poly, 0.1)
-    hi = [bm.verts.new((p.x, p.y, surface_z(p) + 0.22)) for p in top_ring]
+    _, lo = band_ring(band_poly, -0.06)
+    _, mid = band_ring(band_poly, 0.13)
+    _, hi = band_ring(band_poly, 0.2, 0.07)
+    lo, mid, hi = ([bm.verts.new(v) for v in r] for r in (lo, mid, hi))
     n = len(band_poly)
-    for a, b in ((lo, mid), (mid, hi)):
+    for a_, b_ in ((lo, mid), (mid, hi)):
         for i in range(n):
-            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+            bm.faces.new((a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i]))
     top = bm.faces.new(hi)
     bmesh.ops.triangulate(bm, faces=[top], quad_method="BEAUTY", ngon_method="BEAUTY")
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    band = mesh_object("faceplate_band", bm, M["band"], plate, split=30)
-    band_tree = bvh(band)
+    band = mesh_object("faceplate_band", bm, M["band"], plate, split=25)
 
-    # lettering: Lambda N G O S T Lambda, centred along the band's diagonal run
-    diag = [mm(p) + (C - mm(p)).normalized() * 0.35 for p in SHAPE["band_inner"][5:10]]
-    centres = [(q + min(outer_mm, key=lambda o: (o - q).length)) / 2 for q in diag]
-    line_dir = (centres[0] - centres[-1]).normalized()  # down and to the right
-    mid = sum(centres, Vector()) / len(centres)
-    run = (centres[0] - centres[-1]).length
-    t = SHAPE["text"]
+    # lettering: Lambda N G O S T Lambda, centred on the diagonal run
     txt = import_svg_mesh(os.path.join(HERE, "art", "angosta-text.svg"), "faceplate_text")
-    cap = t["cap_px"] * K
+    cap = 0.42 * Wb
     width = normalise_text(txt, cap)
-    k = min(1.0, run * 0.98 / width)
+    run = (o_c - o_s).length - 0.6 - Wb  # clear of the square end and the corner
+    k = min(1.0, run / width)
     for v in txt.data.vertices:
         v.co.x *= k
         v.co.y *= k
-    ang = math.atan2(line_dir.y, line_dir.x)
-    txt.matrix_world = Matrix.Translation(mid.to_3d()) @ Matrix.Rotation(ang, 4, "Z")
+    centre = o_s + d1 * (0.6 + run / 2) + n1 * (Wb / 2)
+    txt.matrix_world = Matrix.Translation(centre.to_3d()) @ Matrix.Rotation(math.atan2(d1.y, d1.x), 4, "Z")
     bpy.context.view_layer.update()
     mw = txt.matrix_world
     inv = mw.inverted()
     for v in txt.data.vertices:
         w = mw @ v.co
-        v.co = inv @ Vector((w.x, w.y, surface_z(w) + 0.235))
+        v.co = inv @ Vector((w.x, w.y, surface_z(w) + 0.212))
     txt.data.materials.clear()
     txt.data.materials.append(M["ink"])
     adopt(txt, plate)
-    log("band text run mm", round(run, 2), "text width mm", round(width * k, 2), "cap mm", round(cap * k, 2))
+    log("band: run mm", round(run, 2), "text mm", round(width * k, 2), "cap mm", round(cap * k, 2))
 
-    # a tiny marker for the web callout dot: on the band, beside the lettering
-    mark_p = centres[-1] + line_dir * 0.2
+    # a tiny marker for the web callout dot: on the band, at the corner
+    mark_p = (o_c + corner) / 2 - d1 * 0.5
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=0.05)
     anchor = mesh_object("faceplate_anchor", bm, M["band"], plate)
-    anchor.location = (mark_p.x, mark_p.y, surface_z(mark_p) + 0.1)
+    anchor.location = (mark_p.x, mark_p.y, surface_z(mark_p) + 0.12)
 
     # ------------------------------------------------ 01 shell (lofted into the nozzle)
     bulge_dir = Vector((-0.75, -0.25, 0)).normalized()
@@ -486,9 +504,9 @@ def build():
         p0 = Vector((p.x, p.y, -WALL))
         p3 = NECK_TOP + u * R_NECK
         reach = (p3.xy - p0.xy).length
-        fullness = 1.3 + 1.0 * max(0.0, u.dot(bulge_dir))
-        p1 = p0 + Vector((0, 0, -4.4)) + nrm * fullness
-        p2 = p3 + Vector((0, 0, 0.9 + 0.2 * reach))
+        fullness = 0.55 + 0.6 * max(0.0, u.dot(bulge_dir))
+        p1 = p0 + Vector((0, 0, -3.0)) + nrm * fullness
+        p2 = p3 + Vector((0, 0, 0.7 + 0.15 * reach))
         meridians.append((p0, p1, p2, p3))
     for j in range(1, NB + 1):
         t = j / NB
@@ -498,7 +516,7 @@ def build():
         rings.append(ring)
     for centre, q in ELBOW:
         rings.append([bm.verts.new(centre + q @ (u * R_NECK)) for u in dirs])
-    for a in (0.3, 0.6):
+    for a in (0.12, 0.25):
         centre, q = ELBOW[-1][0] + NDIR * a, ELBOW[-1][1]
         rings.append([bm.verts.new(centre + q @ (u * R_NECK)) for u in dirs])
     for j in range(len(rings) - 1):
@@ -600,8 +618,8 @@ def build():
         ob.data.materials.append(M["print"])
         return adopt(ob, shell)
 
-    print_on_shell(os.path.join(REPO, "docs", "brand", "echelis-wordmark-on-dark.svg"), "shell_wordmark", 0.85, Vector((-2.6, 2.2, -8.0)), (1, -0.15, 0), mirror=True)
-    print_on_shell(os.path.join(HERE, "art", "serial-text.svg"), "shell_serial", 0.42, Vector((-2.2, 0.6, -8.6)), (1, -0.15, 0), mirror=True)
+    print_on_shell(os.path.join(REPO, "docs", "brand", "echelis-wordmark-on-dark.svg"), "shell_wordmark", 0.85, Vector((-2.6, 2.2, -6.0)), (-1, 0.15, 0))
+    print_on_shell(os.path.join(HERE, "art", "serial-text.svg"), "shell_serial", 0.42, Vector((-2.2, 0.6, -6.6)), (-1, 0.15, 0))
 
     # ------------------------------------------------ 03 nozzle (+ filter)
     n0 = NOZZLE_BASE
@@ -609,22 +627,23 @@ def build():
     aim(nozzle, NDIR)
     revolve(
         "nozzle_body",
-        [(R_NECK, 0.0), (R_NECK, 0.25), (3.1, 0.75), (2.95, 1.0), (2.95, 4.15), (3.02, 4.3), (3.3, 4.45), (3.42, 4.7), (3.42, 5.05), (3.32, 5.3), (3.1, 5.42), (2.5, 5.42), (2.45, 5.3), (2.45, 0.0)],
+        [(R_NECK, 0.0), (R_NECK, 0.15), (3.1, 0.5), (2.95, 0.7), (2.95, 2.0), (3.02, 2.12), (3.3, 2.25), (3.42, 2.48), (3.42, 2.82), (3.32, 3.05), (3.1, 3.16), (2.5, 3.16), (2.45, 3.05), (2.45, 0.0)],
         M["resin"],
         nozzle,
         seg=96,
         split=38,
     )
-    revolve("nozzle_filter", [(0, 5.27), (2.46, 5.27), (2.46, 5.2), (0, 5.2)], M["mesh"], nozzle, seg=64, split=50)
-    revolve("nozzle_filter_ring", [(2.2, 5.31), (2.46, 5.31), (2.46, 5.18), (2.2, 5.18)], M["steel"], nozzle, seg=64, split=50)
+    revolve("nozzle_filter", [(0, 3.01), (2.46, 3.01), (2.46, 2.94), (0, 2.94)], M["mesh"], nozzle, seg=64, split=50)
+    revolve("nozzle_filter_ring", [(2.2, 3.05), (2.46, 3.05), (2.46, 2.92), (2.2, 2.92)], M["steel"], nozzle, seg=64, split=50)
 
     # ------------------------------------------------ ear tip: wide-bore silicone, DUNU-style
     tip = empty("eartip", root, n0)
     aim(tip, NDIR)
-    stem_in, stem_out = 2.98, 3.6
-    cap_outer = [(stem_out, 5.8), (4.35, 5.74), (5.05, 5.5), (5.6, 5.05), (5.98, 4.35), (6.2, 3.45), (6.24, 2.55), (6.08, 1.75), (5.78, 1.15)]
-    cap_inner = [(5.48, 1.28), (5.7, 1.85), (5.8, 2.6), (5.74, 3.4), (5.5, 4.12), (5.08, 4.7), (4.5, 5.07), (3.95, 5.25), (stem_out, 5.28)]
-    profile = [(stem_in, 1.05), (stem_in, 5.62), (stem_in + 0.12, 5.75)] + cap_outer + [(5.68, 1.12)] + cap_inner + [(stem_out, 1.2), (stem_out - 0.15, 1.02), (stem_in + 0.1, 0.95)]
+    stem_in, stem_out = 2.98, 3.62
+    top = 3.6  # just past the nozzle lip
+    cap_outer = [(stem_out, top), (4.6, top - 0.06), (5.6, top - 0.34), (6.45, top - 0.9), (7.05, top - 1.75), (7.35, top - 2.8), (7.3, top - 3.9), (7.0, top - 4.85), (6.55, top - 5.5)]
+    cap_inner = [(6.22, top - 5.32), (6.6, top - 4.75), (6.82, top - 3.85), (6.84, top - 2.85), (6.58, top - 1.95), (6.05, top - 1.3), (5.35, top - 0.88), (4.5, top - 0.68), (stem_out, top - 0.62)]
+    profile = [(stem_in, 0.3), (stem_in, top - 0.12), (stem_in + 0.12, top)] + cap_outer + [(6.36, top - 5.6)] + cap_inner + [(stem_out, 0.42), (stem_out - 0.15, 0.25), (stem_in + 0.1, 0.2)]
     body = revolve("eartip_body", profile, M["silicone"], tip, seg=96, split=None)
     sub = body.modifiers.new("smooth", "SUBSURF")
     sub.levels = sub.render_levels = 1
@@ -634,23 +653,23 @@ def build():
     # ------------------------------------------------ 04 drivers (+ tubes)
     drivers = empty("drivers", root)
     mouth = NECK_TOP + Vector((0, 0, 0.6))
-    dd_c = Vector((-0.4, 1.0, -3.7))
+    dd_c = Vector((-0.6, 0.9, -2.7))
     dd = empty("driver_dd", drivers, dd_c)
     aim(dd, Vector((0.25, -0.2, -1.0)))
-    revolve("dd_can", [(0, -1.5), (4.7, -1.5), (5.0, -1.3), (5.0, 1.3), (4.75, 1.5), (0, 1.5)], M["steel"], dd, seg=72, split=40)
-    revolve("dd_rim", [(4.2, 1.5), (4.95, 1.5), (4.95, 1.72), (4.2, 1.72)], M["dark"], dd, seg=72, split=40)
-    revolve("dd_grille", [(0, 1.52), (3.8, 1.52), (3.8, 1.6), (0, 1.6)], M["mesh"], dd, seg=72, split=50)
-    revolve("dd_vent", [(0, -1.5), (0.5, -1.5), (0.5, -1.62), (0, -1.62)], M["dark"], dd, seg=24, split=50)
-    ba_c = Vector((1.5, -0.7, -4.5))
-    ba = rounded_box("driver_ba", (3.8, 2.2, 3.0), M["steel"], drivers, ba_c, bevel=0.3)
+    revolve("dd_can", [(0, -1.0), (3.4, -1.0), (3.65, -0.8), (3.65, 0.8), (3.45, 1.0), (0, 1.0)], M["steel"], dd, seg=72, split=40)
+    revolve("dd_rim", [(3.0, 1.0), (3.6, 1.0), (3.6, 1.18), (3.0, 1.18)], M["dark"], dd, seg=72, split=40)
+    revolve("dd_grille", [(0, 1.02), (2.8, 1.02), (2.8, 1.1), (0, 1.1)], M["mesh"], dd, seg=72, split=50)
+    revolve("dd_vent", [(0, -1.0), (0.45, -1.0), (0.45, -1.12), (0, -1.12)], M["dark"], dd, seg=24, split=50)
+    ba_c = Vector((1.6, -0.8, -3.6))
+    ba = rounded_box("driver_ba", (3.2, 1.9, 2.5), M["steel"], drivers, ba_c, bevel=0.25)
     aim(ba, mouth - ba_c)
     spout = revolve("ba_spout", [(0, 0), (0.65, 0), (0.65, 1.4), (0.5, 1.5), (0, 1.5)], M["steel"], ba, seg=24, split=40)
-    spout.location = (0, 0, 1.45)
-    pz_c = Vector((-2.4, -0.6, -3.7))
+    spout.location = (0, 0, 1.2)
+    pz_c = Vector((-2.4, -2.0, -2.3))
     pz = empty("driver_piezo", drivers, pz_c)
     aim(pz, mouth - pz_c)
-    revolve("piezo_disc", [(0, -0.15), (2.6, -0.15), (2.7, 0.0), (2.6, 0.15), (0, 0.15)], M["brass"], pz, seg=64, split=40)
-    revolve("piezo_ceramic", [(0, 0.15), (2.0, 0.15), (2.0, 0.32), (0, 0.32)], M["ceramic"], pz, seg=64, split=40)
+    revolve("piezo_disc", [(0, -0.15), (2.2, -0.15), (2.3, 0.0), (2.2, 0.15), (0, 0.15)], M["brass"], pz, seg=64, split=40)
+    revolve("piezo_ceramic", [(0, 0.15), (1.7, 0.15), (1.7, 0.32), (0, 0.32)], M["ceramic"], pz, seg=64, split=40)
 
     def tube(name, start, end, bend):
         cu = bpy.data.curves.new(name, "CURVE")
@@ -672,12 +691,12 @@ def build():
         cu.materials.append(M["tube"])
         return ob
 
-    tube("tube_dd", dd_c + (mouth - dd_c).normalized() * 1.9, mouth + Vector((0.7, 0.3, 0)), (mouth - dd_c).normalized() * 1.5)
+    tube("tube_dd", dd_c + (mouth - dd_c).normalized() * 1.5, mouth + Vector((0.7, 0.3, 0)), (mouth - dd_c).normalized() * 1.5)
     tube("tube_ba", ba_c + (mouth - ba_c).normalized() * 3.2, mouth + Vector((-0.5, 0.5, 0)), (mouth - ba_c).normalized() * 0.8)
     tube("tube_piezo", pz_c + (mouth - pz_c).normalized() * 0.6, mouth + Vector((-0.2, -0.7, 0)), (mouth - pz_c).normalized() * 2.0)
 
     # ------------------------------------------------ 05 crossover
-    cross = empty("crossover", root, (-1.2, 3.4, -0.8))
+    cross = empty("crossover", root, (-1.2, 3.6, -0.55))
     cross.rotation_euler = (0, 0, math.radians(-12))
     rounded_box("crossover_board", (7.2, 4.4, 0.6), M["board"], cross, bevel=0.15)
     parts = [((-2.1, 0.9, 0.55), (1.6, 0.8, 0.5), "part"), ((-0.1, 0.9, 0.55), (1.6, 0.8, 0.5), "part"), ((2.1, 0.9, 0.5), (1.0, 0.55, 0.4), "dark"),
@@ -769,6 +788,7 @@ def render(scene, root, path, view):
     setups = {
         # (target in model mm, view direction in model space, distance)
         "front": ((1.5, -1.0, -3.0), (0.32, 0.12, 1.0), 118),
+        "hero": ((1.5, -1.0, -3.0), (0.6, 0.25, 0.8), 118),
         "back": ((2.0, -1.0, -6.0), (-0.75, 0.35, -0.65), 112),
         "side": ((2.5, -1.5, -7.0), (1.0, 0.18, -0.15), 120),
         "exploded": ((2.0, -1.0, -13.0), (-0.95, 0.35, 0.35), 250),
@@ -776,6 +796,7 @@ def render(scene, root, path, view):
         "plate": ((0.0, 0.0, 1.0), (0.0, 0.0, 1.0), 95),
         "band": ((-5.0, -6.0, 1.5), (0.05, 0.05, 1.0), 38),
         "under": ((1.0, -1.0, -6.0), (-0.2, -0.3, -1.0), 115),
+        "print": ((-2.4, 1.4, -6.0), (-0.45, 0.35, -0.82), 45),
         "left": ((0.0, 0.0, -5.0), (-1.0, 0.1, -0.2), 115),
     }
     tgt, d, dist = setups[view]
