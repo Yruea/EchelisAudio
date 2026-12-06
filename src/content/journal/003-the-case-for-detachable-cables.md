@@ -21,8 +21,13 @@ A removable cable needs a connector on each earpiece. That adds a little size, a
 ## Decided
 
 - The Angosta One is being designed around a detachable cable.
+- The connector is a recessed 0.78 mm 2-pin socket.
+- The cable is oxygen-free copper in a 4-core braid: a 3.5 mm plug on the prototype, a 4.4 mm balanced plug on the later build.
 
 ## Open
 
-- The connector. There are a few common types, each with its own strengths, and we have not picked one. The spec sheet says "to be confirmed" until we do.
-- The cable itself: material, length and whether one is included.
+- Cable length.
+
+## Update, 2026-12-05
+
+When this entry was first written, the connector and the cable were both open. They have since been decided, and the spec sheet now lists them.
