@@ -487,27 +487,65 @@ def build():
         n1 = -n1
     Wb = Wtop
 
-    # lettering: Lambda N G O S T Lambda, centred on the diagonal run
+    # lettering: Lambda N G O S T Lambda, set along the band's curve. Each
+    # glyph is placed on the band's centre line and turned to follow it, so
+    # the word bends with the band instead of running in a straight line.
     txt = import_svg_mesh(os.path.join(HERE, "art", "angosta-text.svg"), "faceplate_text")
     cap = 0.55
     width = normalise_text(txt, cap)
-    run = (o_c - o_s).length - END - 0.9  # clear of the rounded end and the bend
-    k = min(1.0, run / width)
-    for v in txt.data.vertices:
-        v.co.x *= k
-        v.co.y *= k
-    centre = o_s + d1 * (END + 0.3 + run / 2) + n1 * ((R + Wb) / 2 + 0.05)
-    txt.matrix_world = Matrix.Translation(centre.to_3d()) @ Matrix.Rotation(math.atan2(d1.y, d1.x), 4, "Z")
-    bpy.context.view_layer.update()
-    mw = txt.matrix_world
-    inv = mw.inverted()
-    for v in txt.data.vertices:
-        w = mw @ v.co
-        v.co = inv @ Vector((w.x, w.y, surface_z(w) + lift + 0.01))
+    d_mid = (R + Wtop) / 2 + 0.05
+    centre_line = [fine[k] - fine_n[k] * d_mid for k in walk]
+    cl_len = [0.0]
+    for a_, b_ in zip(centre_line, centre_line[1:]):
+        cl_len.append(cl_len[-1] + (b_ - a_).length)
+
+    def at(t):
+        """Point and unit tangent on the centre line at arc length t."""
+        t = max(0.0, min(cl_len[-1], t))
+        i = max(1, min(len(cl_len) - 1, next((j for j, L in enumerate(cl_len) if L >= t), len(cl_len) - 1)))
+        f = (t - cl_len[i - 1]) / max(1e-9, cl_len[i] - cl_len[i - 1])
+        p_ = centre_line[i - 1].lerp(centre_line[i], f)
+        lo, hi = centre_line[max(0, i - 3)], centre_line[min(len(centre_line) - 1, i + 2)]
+        return p_, (hi - lo).normalized()
+
+    # split the word into glyphs (one connected island each), left to right
+    bmt = bmesh.new()
+    bmt.from_mesh(txt.data)
+    islands, seen = [], set()
+    for f in bmt.faces:
+        if f.index in seen:
+            continue
+        stack, isl = [f], []
+        seen.add(f.index)
+        while stack:
+            g = stack.pop()
+            isl.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen:
+                        seen.add(h.index)
+                        stack.append(h)
+        verts = {v for g in isl for v in g.verts}
+        cx = sum(v.co.x for v in verts) / len(verts)
+        islands.append((cx, verts))
+    islands.sort(key=lambda it: it[0])
+    usable = cl_len[-1] - 2 * END
+    k_ = min(1.0, usable / width)
+    t_mid = END + usable / 2
+    for cx, verts in islands:
+        pos, tan = at(t_mid + cx * k_)
+        rot = Matrix.Rotation(math.atan2(tan.y, tan.x), 3, "Z")
+        for v in verts:
+            local = Vector(((v.co.x - cx) * k_, v.co.y * k_, 0.0))
+            w = pos.to_3d() + rot @ local
+            v.co = Vector((w.x, w.y, surface_z(w) + lift + 0.01))
+    bmt.to_mesh(txt.data)
+    bmt.free()
+    txt.matrix_world = Matrix.Identity(4)
     txt.data.materials.clear()
     txt.data.materials.append(M["ink"])
     adopt(txt, plate)
-    log("band: run mm", round(run, 2), "text mm", round(width * k, 2), "cap mm", round(cap * k, 2))
+    log("band: centre line mm", round(cl_len[-1], 2), "text mm", round(width * k_, 2), "glyphs", len(islands))
 
     # a tiny marker for the web callout dot: on the band, at the corner
     mark_p = o_c + n1 * ((R + Wb) / 2) - d1 * 0.8
