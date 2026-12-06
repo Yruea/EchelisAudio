@@ -46,7 +46,7 @@ Lighthouse does not interact with the page, so none of these numbers include the
 
 1. Name each component as listed in `PHASE3-3D-BRIEF.md`, section 5.
 2. Run the Fusion script in `tools/fusion/EchelisExport/` (Utilities → Scripts and Add-Ins). It writes a STEP file, one STL per part and a report. **The script is untested**: it was written before any design existed, so run it on a simple test design first.
-3. Hand over the export folder. The meshes replace the concept model through the same Blender and Meshopt steps as `tools/3d/build_concept.py`. That conversion script does not exist yet; it needs a real export to be written against.
+3. Hand over the export folder. The meshes replace the concept model through the same Blender and Meshopt steps as `tools/3d/build_angosta_one.py`. That conversion script does not exist yet; it needs a real export to be written against.
 4. Remove the "Concept model" note from `src/components/Stage.astro` and re-render the hero poster.
 
 ## Housekeeping

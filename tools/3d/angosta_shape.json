@@ -1,0 +1,11 @@
+{
+  "_comment": "Angosta One faceplate geometry, traced from the 1254 x 1254 reference render (pixel coordinates, y down). mm_per_px sets the faceplate at 22 mm tall. center is the pixel that becomes the model origin. texture is the square region of the render that the faceplate texture covers.",
+  "mm_per_px": 0.02785,
+  "center": [643, 645],
+  "texture": { "x": 230, "y": 230, "size": 820, "pixels": 2048 },
+  "outline": [[430,290],[540,258],[680,250],[800,262],[885,298],[950,365],[990,450],[1004,550],[998,650],[980,760],[950,860],[905,950],[850,1010],[795,1038],[735,1040],[650,1022],[560,990],[470,935],[390,862],[320,780],[288,680],[282,560],[290,450],[322,376],[372,322]],
+  "panel_inset_px": 26,
+  "band_inner": [[786,1004],[756,990],[700,987],[622,985],[588,976],[558,972],[520,933],[470,870],[432,822],[405,787],[388,768],[372,762]],
+  "band_gap_px": 11,
+  "text": { "word": "ΛNGOSTΛ", "start": [395,822], "end": [542,995], "cap_px": 22 }
+}
