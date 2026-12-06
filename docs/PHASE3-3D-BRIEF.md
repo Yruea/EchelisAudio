@@ -138,7 +138,7 @@ Done means:
 
 No CAD exists yet, so the site currently uses a **concept model**, labelled as such on the page.
 
-- **Source:** `tools/3d/build_concept.py`, run headless in Blender 4.5 LTS. It builds all eleven parts, exports the GLB and renders previews and the hero poster.
+- **Source:** `tools/3d/build_angosta_one.py`, run headless in Blender 4.5 LTS. It builds all eleven parts, exports the GLB and renders previews and the hero poster.
 - **Output:** `public/models/angosta-one-concept.glb`, about 19,000 triangles, 119 kB with Meshopt compression (`npx @gltf-transform/cli meshopt in.glb out.glb`).
 - **Poster:** `public/img/hero-poster.avif` (8 kB) and `.webp` (14 kB), rendered from the same model.
 - **Proportions** are typical of a universal in-ear monitor, with the 10 mm dynamic driver and roughly 6 mm nozzle from `IEM_Basic_List.md`. They are not specifications.
@@ -147,7 +147,28 @@ No CAD exists yet, so the site currently uses a **concept model**, labelled as s
 To rebuild after editing the script:
 
 ```bash
-blender -b --python tools/3d/build_concept.py -- <output folder>
+blender -b --python tools/3d/build_angosta_one.py -- <output folder>
 ```
 
 Still open from section 7: a separate simplified mobile model (the 19,000-triangle model is already below the 25,000 mobile target, so one may not be needed) and the real-phone performance test.
+
+## 10. Concept model v2: the Angosta One faceplate (2026-12-06)
+
+The concept model was rebuilt around the owner's Angosta One render.
+
+- **Faceplate** follows the render: outline, ANGOSTA band and lettering positions are traced from it (`tools/3d/angosta_shape.json`). The camo panel and the red low-poly dragon are a texture (`tools/3d/textures/faceplate.png`) made by `tools/3d/faceplate_texture.cjs`; the dragon is lifted from the render itself. The band is raised geometry and the lettering is modelled, not painted.
+- **Shell** is lofted from the faceplate outline into the nozzle: a short straight wall, then one smooth curve per meridian into a tube, then an elbow onto the nozzle axis. Gloss black resin, flush 0.78 mm 2-pin socket with an R marker, a meshed vent, ECHELIS and a serial printed on the inner side.
+- **Nozzle** is resin (printed with the shell), with a rolled lip and a mesh filter.
+- **Ear tip** is a wide-bore silicone tip in the style of DUNU's tips.
+- Size: about 110,000 triangles, 0.6 MB with Meshopt and a WebP texture.
+
+To rebuild:
+
+```bash
+node tools/3d/faceplate_texture.cjs <reference render> tools/3d/textures/faceplate.png
+blender -b --python tools/3d/build_angosta_one.py -- <output folder>
+npx @gltf-transform/cli webp <output folder>/angosta-one-concept.raw.glb tmp.glb
+npx @gltf-transform/cli meshopt tmp.glb public/models/angosta-one-concept.glb
+```
+
+The reference render is not stored in the repository.

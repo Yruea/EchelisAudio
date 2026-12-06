@@ -27,6 +27,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/three": "^0.187.0",
+    "d3-contour": "^4.0.3",
+    "simplify-js": "^1.2.4",
     "typescript": "^6.0.3"
   }
 }
