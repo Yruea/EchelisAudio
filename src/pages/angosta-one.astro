@@ -4,18 +4,10 @@
 import Base from '../layouts/Base.astro';
 import SpecSheet from '../components/SpecSheet.astro';
 import EarlyAccess from '../components/EarlyAccess.astro';
-import { faqs, parts, product, site } from '../data/site';
+import { faqs, parts, product, productSchema } from '../data/site';
 
 const schema = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    category: product.type,
-    description: `${product.name} is a hybrid in-ear monitor in development at Echelis Audio. Not yet available to order.`,
-    brand: { '@type': 'Brand', name: site.name },
-    url: `${site.url}/${product.slug}`,
-  },
+  productSchema,
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
