@@ -330,7 +330,7 @@ def build():
     M = {
         "resin": material("resin", "#0b0b0b", 0.0, 0.16, coat=1.0, coat_rough=0.04),
         "plate": material("plate", "#ffffff", 0.0, 0.32, coat=0.4, coat_rough=0.02, image=os.path.join(HERE, "textures", "faceplate.png")),
-        "band": material("band", "#2a2a2b", 0.35, 0.5),
+        "band": material("band", "#222224", 0.15, 0.62),
         "ink": material("ink", "#ecebe6", 0.0, 0.45),
         "print": material("print", "#9a9891", 0.0, 0.6),
         "socket": material("socket", "#111111", 0.0, 0.42),
@@ -394,10 +394,10 @@ def build():
     plate = mesh_object("faceplate", bm, M["plate"], root, split=50)
     apply_all(plate)
 
-    # raised ANGOSTA band: a crisp, angled strip along the lower-left edge.
-    # The outer edge follows the rim; the inner edge is two straight lines
-    # (the diagonal run and the bottom run) meeting at a sharp corner, and
-    # both ends are cut straight.
+    # ANGOSTA band: a smooth matte wrap along the lower-left edge. It follows
+    # the faceplate's own surface (flush, no step), rolls over the rounded rim
+    # onto the side, and closes in rounded ends, like the soft-edged panels
+    # on resin shells.
     tree = bvh(plate)
 
     def surface_z(p):
@@ -422,70 +422,99 @@ def build():
             if k == i_e:
                 break
             k = (k - 1) % len(fine)
-    gap, Wb = BAND["gap_mm"], BAND["width_mm"]
-    outer = [fine[k] - fine_n[k] * gap for k in walk]
-    o_s, o_c, o_e = outer[0], outer[walk.index(i_c)], outer[-1]
+    walk = walk[:: max(1, len(walk) // 220)]
+    Wtop = BAND["width_mm"] + BAND["gap_mm"]  # how far the band reaches in from the rim, on top
+    arc_half = R * math.pi / 4
+    side_len = FP_T - R - 0.2  # how far it wraps down the side
+    top_len = Wtop - R
+    lift = 0.012  # just proud of the faceplate, so it never z-fights
 
-    def inward(a, b):
-        d = (b - a).normalized()
-        n = Vector((-d.y, d.x, 0))
-        return d, (n if n.dot(C - a) > 0 else -n)
+    def profile(k, s):
+        """Point and normal on the faceplate surface at outline sample k,
+        arc length s from the middle of the rounded edge (+ inward over the
+        top, - down the side)."""
+        o, n_ = fine[k], fine_n[k]
+        if -arc_half <= s <= arc_half:
+            a = math.pi / 4 + s / R
+            d = R - R * math.cos(a)
+            z = FP_T - R + R * math.sin(a) + crown(d)
+            nrm = (n_ * math.cos(a) + Vector((0, 0, math.sin(a)))).normalized()
+        elif s > arc_half:
+            d = R + (s - arc_half)
+            p_ = o - n_ * d
+            z = surface_z(p_)
+            nrm = Vector((0, 0, 1))
+        else:
+            d = 0.0
+            z = FP_T - R - (-arc_half - s)
+            nrm = n_
+        p_ = o - n_ * d
+        return Vector((p_.x, p_.y, z)) + nrm * lift
 
-    d1, n1 = inward(o_s, o_c)
-    d2, n2 = inward(o_c, o_e)
-    p1, p2 = o_s + n1 * Wb, o_c + n2 * Wb
-    # intersection of the two inner lines: p1 + d1*t = p2 + d2*u
-    den = d1.x * d2.y - d1.y * d2.x
-    t_ = ((p2.x - p1.x) * d2.y - (p2.y - p1.y) * d2.x) / den
-    corner = p1 + d1 * t_
-    band_poly = ccw(outer + [o_e + n2 * Wb, corner, p1])
+    # length along the edge, for the rounded ends
+    along = [0.0]
+    for a_, b_ in zip(walk, walk[1:]):
+        along.append(along[-1] + (fine[b_] - fine[a_]).length)
+    total = along[-1]
+    END = 1.6  # length of each rounded end
 
-    def band_ring(poly, lift, inset_d=0.0):
-        ring = offset(poly, inset_d) if inset_d else poly
-        return ring, [Vector((p.x, p.y, surface_z(p) + lift)) for p in ring]
+    def taper(t):
+        e = min(t, total - t)
+        x = min(1.0, e / END)
+        return math.sqrt(max(0.0, 1 - (1 - x) ** 2))
 
+    M_ACROSS = 28
     bm = bmesh.new()
-    _, lo = band_ring(band_poly, -0.06)
-    _, mid = band_ring(band_poly, 0.13)
-    _, hi = band_ring(band_poly, 0.2, 0.07)
-    lo, mid, hi = ([bm.verts.new(v) for v in r] for r in (lo, mid, hi))
-    n = len(band_poly)
-    for a_, b_ in ((lo, mid), (mid, hi)):
-        for i in range(n):
-            bm.faces.new((a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i]))
-    top = bm.faces.new(hi)
-    bmesh.ops.triangulate(bm, faces=[top], quad_method="BEAUTY", ngon_method="BEAUTY")
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    band = mesh_object("faceplate_band", bm, M["band"], plate, split=25)
+    grid = []
+    for k, t in zip(walk, along):
+        tp = taper(t)
+        lo_s, hi_s = -(arc_half + side_len) * tp, (arc_half + top_len) * tp
+        grid.append([bm.verts.new(profile(k, lo_s + (hi_s - lo_s) * j / (M_ACROSS - 1))) for j in range(M_ACROSS)])
+    for r0, r1 in zip(grid, grid[1:]):
+        for j in range(M_ACROSS - 1):
+            bm.faces.new((r0[j], r1[j], r1[j + 1], r0[j + 1]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.normal_update()
+    if sum(f.normal.z for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    band = mesh_object("faceplate_band", bm, M["band"], plate)
+
+    # diagonal run for the lettering: from the band start to the corner
+    o_s, o_c = fine[i_s], fine[i_c]
+    d1 = (o_c - o_s).normalized()
+    n1 = Vector((-d1.y, d1.x, 0))
+    if n1.dot(C - o_s) < 0:
+        n1 = -n1
+    Wb = Wtop
 
     # lettering: Lambda N G O S T Lambda, centred on the diagonal run
     txt = import_svg_mesh(os.path.join(HERE, "art", "angosta-text.svg"), "faceplate_text")
-    cap = 0.42 * Wb
+    cap = 0.55
     width = normalise_text(txt, cap)
-    run = (o_c - o_s).length - 0.6 - Wb  # clear of the square end and the corner
+    run = (o_c - o_s).length - END - 0.9  # clear of the rounded end and the bend
     k = min(1.0, run / width)
     for v in txt.data.vertices:
         v.co.x *= k
         v.co.y *= k
-    centre = o_s + d1 * (0.6 + run / 2) + n1 * (Wb / 2)
+    centre = o_s + d1 * (END + 0.3 + run / 2) + n1 * ((R + Wb) / 2 + 0.05)
     txt.matrix_world = Matrix.Translation(centre.to_3d()) @ Matrix.Rotation(math.atan2(d1.y, d1.x), 4, "Z")
     bpy.context.view_layer.update()
     mw = txt.matrix_world
     inv = mw.inverted()
     for v in txt.data.vertices:
         w = mw @ v.co
-        v.co = inv @ Vector((w.x, w.y, surface_z(w) + 0.212))
+        v.co = inv @ Vector((w.x, w.y, surface_z(w) + lift + 0.01))
     txt.data.materials.clear()
     txt.data.materials.append(M["ink"])
     adopt(txt, plate)
     log("band: run mm", round(run, 2), "text mm", round(width * k, 2), "cap mm", round(cap * k, 2))
 
     # a tiny marker for the web callout dot: on the band, at the corner
-    mark_p = (o_c + corner) / 2 - d1 * 0.5
+    mark_p = o_c + n1 * ((R + Wb) / 2) - d1 * 0.8
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=0.05)
     anchor = mesh_object("faceplate_anchor", bm, M["band"], plate)
-    anchor.location = (mark_p.x, mark_p.y, surface_z(mark_p) + 0.12)
+    anchor.location = (mark_p.x, mark_p.y, surface_z(mark_p) + 0.05)
 
     # ------------------------------------------------ 01 shell (lofted into the nozzle)
     bulge_dir = Vector((-0.75, -0.25, 0)).normalized()
