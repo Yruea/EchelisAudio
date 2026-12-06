@@ -3,11 +3,13 @@
 Lists the material options for every part of the IEM, with pros, cons, and a comparison. Go through it as a team and tick the options you like. The design target is **1 DD + 1 BA + 1 Piezo**, with a prototype under **$300**, scaling up to industrial production later.
 
 ## How to use this file
+
 1. For each part, read the **stack-up table** to compare options at a glance.
 2. Read the pros and cons under it, then tick `[x]` next to every option you want to consider.
 3. Fill in the **Decision sheet** at the bottom with one **V1 (prototype)** pick and one **industrial** pick per part.
 
 **Rating key (1–5, higher is always better).** These ratings are relative engineering judgments, not measured specs.
+
 - **Cost**: 5 = cheapest *at prototype quantities*
 - **Function**: acoustic or functional performance for that part
 - **Durability**: wear, breakage, and long-term stability
@@ -33,7 +35,7 @@ Lists the material options for every part of the IEM, with pros, cons, and a com
 | Injection-molded PC / ABS | 1 | 3 | 4 | 1 | 5 |
 | Zirconia ceramic | 1 | 5 | 3 | 1 | 2 |
 
-- [ ] **Standard UV resin**
+- [x] **Standard UV resin**
   - Pros: cheapest way to get fine detail and an airtight shell; fast to iterate; hobby printers work.
   - Cons: **not rated for skin contact**, and uncured resin is a skin sensitizer; brittle; can yellow under UV light.
   - Stack-up: best for fit tests and tuning mockups. Don't use it for shells people wear for long periods.
@@ -41,7 +43,7 @@ Lists the material options for every part of the IEM, with pros, cons, and a com
   - Pros: less brittle than standard resin, survives drops, still prints fine detail.
   - Cons: slightly softer surface, harder to polish, still not skin-rated.
   - Stack-up: a better prototype resin than standard if shells keep cracking.
-- [ ] **Biocompatible / medical resin** (e.g. Formlabs BioMed or Dental lines, Dreve, Detax, Keystone)
+- [x] **Biocompatible / medical resin** (e.g. Formlabs BioMed or Dental lines, Dreve, Detax, Keystone)
   - Pros: made for in-ear and skin contact, which is what custom IEM and hearing-aid makers use; same print workflow.
   - Cons: roughly 5–10× the cost of standard resin per litre; some lock you to a printer brand; strict wash and cure steps.
   - Stack-up: the **default for anything worn regularly** and for small-batch production.
@@ -99,8 +101,8 @@ Lists the material options for every part of the IEM, with pros, cons, and a com
 | Stainless / titanium | 1 | 4 | 5 | 1 | 3 |
 | Printed decal / film under clear coat | 5 | 4 | 3 | 4 | 4 |
 
-- [ ] **Same resin as shell**: Pros: one print, one bond, no seams to worry about. Cons: plain look. Stack-up: the V1 default.
-- [ ] **Tinted / pigmented resin**: Pros: brand colors for nearly no extra cost. Cons: tints can change cure behavior. Stack-up: easy V1 upgrade.
+- [x] **Same resin as shell**: Pros: one print, one bond, no seams to worry about. Cons: plain look. Stack-up: the V1 default.
+- [x] **Tinted / pigmented resin**: Pros: brand colors for nearly no extra cost. Cons: tints can change cure behavior. Stack-up: easy V1 upgrade.
 - [ ] **Resin with inclusions**: Pros: striking boutique look and a signature style. Cons: handmade, so every pair differs; air bubbles. Stack-up: a branding choice for later.
 - [ ] **Stabilized wood**: Pros: warm, unique. Cons: reacts to moisture and sweat unless stabilized; cracks. Stack-up: niche.
 - [ ] **Carbon fiber sheet**: Pros: light, rigid, techy look, consistent. Cons: sanding dust is hazardous; edges need sealing. Stack-up: good mid-tier option.
@@ -120,7 +122,7 @@ Lists the material options for every part of the IEM, with pros, cons, and a com
 | Brass insert | 3 | 4 | 4 | 3 | 4 |
 | Threaded swappable nozzle | 2 | 5 | 3 | 2 | 3 |
 
-- [ ] **Printed as part of the shell**: Pros: free, no assembly, easy to change the angle or length. Cons: the tip lip wears and snaps; eartips slip off. Stack-up: V1 default.
+- [x] **Printed as part of the shell**: Pros: free, no assembly, easy to change the angle or length. Cons: the tip lip wears and snaps; eartips slip off. Stack-up: V1 default.
 - [ ] **Aluminum insert**: Pros: light, crisp lip so eartips stay on, durable. Cons: must be bonded into the shell; sourcing or machining required. Stack-up: the common industrial choice.
 - [ ] **Stainless insert**: Pros: toughest, doesn't corrode. Cons: heavier and more expensive. Stack-up: premium option.
 - [ ] **Brass insert**: Pros: easy to machine, adds mass. Cons: tarnishes, so it needs plating; copper alloy touching skin. Stack-up: fine if plated.
@@ -139,8 +141,8 @@ Lists the material options for every part of the IEM, with pros, cons, and a com
 | Perforated metal grille only | 4 | 3 | 5 | 3 | 5 |
 | Replaceable wax guard (hearing-aid style) | 3 | 3 | 4 | 3 | 4 |
 
-- [ ] **Stainless woven mesh**: Pros: washable, durable, mostly acoustically transparent. Cons: little tuning effect; edges are sharp to cut. Stack-up: good default for protection.
-- [ ] **Polyester / nylon acoustic mesh**: Pros: comes in **specified acoustic resistances**, so the filter is a tuning tool. Cons: absorbs moisture and earwax over time. Stack-up: best when you want the filter to shape the sound.
+- [x] **Stainless woven mesh**: Pros: washable, durable, mostly acoustically transparent. Cons: little tuning effect; edges are sharp to cut. Stack-up: good default for protection.
+- [x] **Polyester / nylon acoustic mesh**: Pros: comes in **specified acoustic resistances**, so the filter is a tuning tool. Cons: absorbs moisture and earwax over time. Stack-up: best when you want the filter to shape the sound.
 - [ ] **Paper / felt**: Pros: cheap, damps treble peaks. Cons: soaks up moisture, inconsistent. Stack-up: prototype tuning experiments only.
 - [ ] **Foam plug**: Pros: heavy treble damping, easy to try. Cons: clogs with wax, degrades. Stack-up: experimental only.
 - [ ] **Perforated grille only**: Pros: very durable. Cons: little protection against fine debris. Stack-up: usually combined with a mesh behind it.
@@ -159,11 +161,11 @@ Lists the material options for every part of the IEM, with pros, cons, and a com
 | Channels printed into the shell | 5 | 4 | 4 | 3 | 5 |
 | Metal tube (stainless / aluminum) | 3 | 4 | 5 | 2 | 4 |
 
-- [ ] **Silicone**: Pros: flexible, easy to cut and fit, seals onto BA spouts. Cons: can kink or collapse on tight bends; adhesives don't stick well. Stack-up: the V1 default.
+- [x] **Silicone**: Pros: flexible, easy to cut and fit, seals onto BA spouts. Cons: can kink or collapse on tight bends; adhesives don't stick well. Stack-up: the V1 default.
 - [ ] **PVC**: Pros: standard hearing-aid sizes, cheap, slightly stiffer so it holds its shape. Cons: **hardens and yellows over time**. Stack-up: fine for prototypes, not for long life.
 - [ ] **PTFE**: Pros: smooth bore, chemically inert, very stable. Cons: stiff and very hard to glue. Stack-up: rarely worth it.
 - [ ] **PU / Tygon**: Pros: kink-resistant, durable, clear. Cons: a little stiffer than silicone. Stack-up: a solid alternative to silicone.
-- [ ] **Channels printed into the shell**: Pros: identical every build (great for channel matching), no assembly. Cons: changing tube length means reprinting; small bores can clog with resin. Stack-up: **the best option for repeatability**. Move to this once the tuning is stable.
+- [x] **Channels printed into the shell**: Pros: identical every build (great for channel matching), no assembly. Cons: changing tube length means reprinting; small bores can clog with resin. Stack-up: **the best option for repeatability**. Move to this once the tuning is stable.
 - [ ] **Metal tube**: Pros: precise and rigid; often used in nozzle bores. Cons: has to be cut and bonded. Stack-up: used for nozzle bores, not for long runs.
 
 ---
@@ -180,7 +182,7 @@ Lists the material options for every part of the IEM, with pros, cons, and a com
 | Sintered metal or plastic | 2 | 4 | 5 | 3 | 4 |
 
 - [ ] **Branded dampers**: Pros: specified acoustic ohms, color coded, consistent between units. Cons: more expensive per piece. Stack-up: **industrial standard**, and worth buying a kit even for V1.
-- [ ] **Generic clones**: Pros: very cheap kits. Cons: actual values can differ from the label. Stack-up: fine for V1 if you measure them first.
+- [x] **Generic clones**: Pros: very cheap kits. Cons: actual values can differ from the label. Stack-up: fine for V1 if you measure them first.
 - [ ] **Foam plugs**: Pros: free, quick to try. Cons: inconsistent, degrade. Stack-up: early experiments only.
 - [ ] **Cotton / wool / fabric**: Pros: classic DIY treble damping. Cons: can't be repeated exactly. Stack-up: experiments only.
 - [ ] **Paper / felt discs**: Pros: cheap, cut to size. Cons: sensitive to moisture. Stack-up: experiments, possibly a cheap production option once specified.
@@ -201,8 +203,8 @@ Lists the material options for every part of the IEM, with pros, cons, and a com
 
 **Rear chamber fill** (behind the DD): open air, acoustic foam, or polyfill/wool.
 
-- [ ] **Printed-in mounts**: Pros: positions are repeatable, no extra parts. Cons: hard to adjust after printing. Stack-up: V1 default once positions are known.
-- [ ] **Separate acoustic module**: Pros: one internal "engine" you can swap between shell designs; tuning becomes repeatable. Cons: extra design work. Stack-up: **the best route toward industrial**.
+- [x] **Printed-in mounts**: Pros: positions are repeatable, no extra parts. Cons: hard to adjust after printing. Stack-up: V1 default once positions are known.
+- [x] **Separate acoustic module**: Pros: one internal "engine" you can swap between shell designs; tuning becomes repeatable. Cons: extra design work. Stack-up: **the best route toward industrial**.
 - [ ] **Temporary putty**: Pros: lets you move drivers while measuring. Cons: not permanent, can leak. Stack-up: tuning jigs only.
 - [ ] **UV resin potting**: Pros: permanent, airtight, rigid. Cons: no repairs; a resin spill onto a driver ruins it. Stack-up: final assembly.
 - [ ] **Gaskets**: Pros: decouple drivers from the shell (fewer resonances), and the build stays serviceable. Cons: hard to source small sizes. Stack-up: a nice refinement.
@@ -223,7 +225,7 @@ Lists the material options for every part of the IEM, with pros, cons, and a com
 | No vent (sealed) | 5 | 1 | 5 | 5 | 2 |
 
 - [ ] **Open pinhole**: Pros: simple, kills driver flex. Cons: lets dust in, leaks some bass and isolation. Stack-up: quick V1.
-- [ ] **Mesh-covered hole**: Pros: protected, mesh choice tunes the bass. Cons: needs a tiny piece of mesh. Stack-up: **V1 recommendation**.
+- [x] **Mesh-covered hole**: Pros: protected, mesh choice tunes the bass. Cons: needs a tiny piece of mesh. Stack-up: **V1 recommendation**.
 - [ ] **Damper in vent**: Pros: precise, repeatable bass tuning. Cons: takes space. Stack-up: good once tuning is locked.
 - [ ] **ePTFE membrane**: Pros: water-resistant while breathing; very durable. Cons: limited airflow choices; sourcing small quantities. Stack-up: a strong industrial option (sweat resistance).
 - [ ] **Sintered vent**: Pros: consistent, robust. Cons: cost, limited sizes. Stack-up: industrial alternative.
@@ -251,10 +253,10 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 | Magnesium alloy | 2 | 4 | 3 | 3 | 3 |
 | Aluminum | 3 | 3 | 3 | 3 | 3 |
 
-- [ ] **PET**: Pros: cheapest, well damped, smooth. Cons: low stiffness, so it breaks up earlier and treble is softer. Stack-up: budget baseline.
-- [ ] **PEN**: Pros: stiffer and more heat-stable than PET at a similar price. Cons: still a basic polymer. Stack-up: a slight upgrade over PET.
+- [x] **PET**: Pros: cheapest, well damped, smooth. Cons: low stiffness, so it breaks up earlier and treble is softer. Stack-up: budget baseline.
+- [x] **PEN**: Pros: stiffer and more heat-stable than PET at a similar price. Cons: still a basic polymer. Stack-up: a slight upgrade over PET.
 - [ ] **PEEK**: Pros: tough, stable, good damping. Cons: modest stiffness. Stack-up: a durable polymer choice.
-- [ ] **Composite dome + PU surround**: Pros: stiff center with a compliant edge, so good bass excursion and cleaner mids. Cons: quality varies by maker. Stack-up: **a strong V1 choice for a bass DD**.
+- [x] **Composite dome + PU surround**: Pros: stiff center with a compliant edge, so good bass excursion and cleaner mids. Cons: quality varies by maker. Stack-up: **a strong V1 choice for a bass DD**.
 - [ ] **LCP**: Pros: stiff for a polymer, well damped, clean mids. Cons: slightly more expensive. Stack-up: **a strong V1 choice**.
 - [ ] **Titanium-coated**: Pros: brighter, more "detail". Cons: coating resonances can sound metallic. Stack-up: less important for us because the BA and piezo cover the top end.
 - [ ] **Beryllium-coated**: Pros: marketing appeal, some extra stiffness. Cons: the coating is often thin, so real benefit varies. Stack-up: a mid-tier marketing option.
@@ -281,10 +283,11 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 | Ferrite / AlNiCo | — | 1 | — | — | — |
 
 - [ ] **N35–N45**: Pros: cheap. Cons: less magnetic force, so lower sensitivity and less control. Stack-up: budget.
-- [ ] **N48–N52**: Pros: strongest standard grade, the IEM default. Cons: loses strength above about 80 °C (not an issue when worn, but watch soldering heat). Stack-up: **the default**.
+- [x] **N48–N52**: Pros: strongest standard grade, the IEM default. Cons: loses strength above about 80 °C (not an issue when worn, but watch soldering heat). Stack-up: **the default**.
 - [ ] **H-grade**: Pros: tolerates more heat. Cons: slightly weaker than N52. Stack-up: safer for production with heat steps.
 - [ ] **SmCo**: Pros: excellent temperature stability, corrosion resistant. Cons: cost, brittle. Stack-up: rarely needed.
 - [ ] **Dual-magnet circuit**: Pros: stronger, more controlled motion. Cons: bigger and pricier driver. Stack-up: a good upgrade if it fits the shell.
+
 - **Ferrite / AlNiCo**: too weak for the size. Not viable.
 
 | Voice coil wire | Cost | Function | Durability | V1 ease | Scale |
@@ -293,7 +296,7 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 | CCAW (copper-clad aluminum) | 4 | 4 | 4 | 4 | 5 |
 | Aluminum | 4 | 4 | 3 | 3 | 4 |
 
-- [ ] **Copper**: Pros: robust, easy to solder. Cons: heavier, so less treble extension. Stack-up: fine for a bass DD.
+- [x] **Copper**: Pros: robust, easy to solder. Cons: heavier, so less treble extension. Stack-up: fine for a bass DD.
 - [ ] **CCAW**: Pros: lighter moving mass, so better transient response and sensitivity. Cons: leads are harder to solder (aluminum core). Stack-up: common in higher-end DDs.
 - [ ] **Aluminum**: Pros: lightest. Cons: fragile, hard to terminate. Stack-up: rare.
 
@@ -310,8 +313,9 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 
 - [ ] **Knowles**: Pros: industry reference, detailed datasheets, consistent. Cons: price, minimum order quantities, small-quantity buying through distributors only. Stack-up: the industrial target.
 - [ ] **Sonion**: Pros: equal quality, strong tweeter and mid range lineup. Cons: same sourcing hurdles. Stack-up: the industrial alternative to Knowles.
-- [ ] **Bellsing**: Pros: much cheaper, decent quality, easy to get samples. Cons: thinner documentation. Stack-up: **the V1 sweet spot**.
+- [x] **Bellsing**: Pros: much cheaper, decent quality, easy to get samples. Cons: thinner documentation. Stack-up: **the V1 sweet spot**.
 - [ ] **Unbranded clones**: Pros: cheapest. Cons: unknown specs, large variation from unit to unit. Stack-up: only for practice soldering.
+
 - **Option to also decide**: BA with a **built-in damper** in the spout (simpler) vs. a plain spout (more tuning freedom).
 
 ---
@@ -326,11 +330,12 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 | Lead-free ceramic (KNN / BNT) | 2 | 2 | 3 | 2 | 3 |
 | Generic buzzer disc (brass backed) | 5 | 1 | 4 | 3 | 1 |
 
-- [ ] **PZT bimorph IEM tweeter unit**: Pros: cheap, made for IEMs, decent high-frequency output. Cons: harsh peaks; ceramic is brittle; contains lead. Stack-up: **the V1 default**.
+- [x] **PZT bimorph IEM tweeter unit**: Pros: cheap, made for IEMs, decent high-frequency output. Cons: harsh peaks; ceramic is brittle; contains lead. Stack-up: **the V1 default**.
 - [ ] **Multilayer PZT**: Pros: more output at lower voltage. Cons: more expensive, more capacitance (puts more load on the amp). Stack-up: an upgrade if a single layer is too quiet.
 - [ ] **PVDF film**: Pros: flexible, durable, smooth response. Cons: low output. Stack-up: experimental.
 - [ ] **Lead-free ceramics**: Pros: environmental compliance. Cons: weaker performance, immature supply. Stack-up: watch for the future. PZT is currently covered by a RoHS exemption for lead in piezo ceramics; **re-check before production**.
 - [ ] **Generic buzzer disc**: Pros: pennies. Cons: built to beep, not to reproduce music; peaky and resonant. Stack-up: avoid.
+
 - **Mounting choice**: a **soft gasket** (fewer resonances, protects the ceramic) vs. **rigid glue** (simpler, but shell stress can crack it).
 
 ---
@@ -338,6 +343,7 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 ## 13. Crossover components
 
 ### 13.1 Resistors
+
 | Type | Cost | Function | Durability | V1 ease | Scale |
 |---|---|---|---|---|---|
 | SMD thick-film (0402/0603) | 5 | 4 | 5 | 3 | 5 |
@@ -347,12 +353,13 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 | Trim potentiometer | 4 | 3 | 2 | 5 | 1 |
 
 - [ ] **SMD thick-film**: Pros: tiny, cheap, fine for the low power in an IEM. Cons: hard to hand-solder at 0402. Stack-up: production default; use 0603 or 0805 for hand builds.
-- [ ] **SMD thin-film**: Pros: tight tolerance, which helps match left and right channels. Cons: slightly more expensive. Stack-up: the quality pick for production.
+- [x] **SMD thin-film**: Pros: tight tolerance, which helps match left and right channels. Cons: slightly more expensive. Stack-up: the quality pick for production.
 - [ ] **Through-hole metal film**: Pros: easy to swap while tuning. Cons: too big for the shell. Stack-up: use on the **bench tuning board**, then move to SMD.
 - [ ] **Carbon film**: Pros: cheap. Cons: looser tolerance, more drift. Stack-up: skip.
 - [ ] **Trim pot**: Pros: dial in the piezo or BA level live. Cons: bulky, drifts. Stack-up: bench tuning only.
 
 ### 13.2 Capacitors
+
 | Type | Cost | Function | Durability | V1 ease | Scale |
 |---|---|---|---|---|---|
 | MLCC C0G / NP0 | 4 | 5 | 5 | 3 | 5 |
@@ -361,12 +368,14 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 | Tantalum | — | 1 | — | — | — |
 | Electrolytic (incl. bipolar) | — | 2 | 2 | — | — |
 
-- [ ] **C0G / NP0**: Pros: very stable and linear; value doesn't drift. Cons: only small values in small packages. Stack-up: **ideal for the piezo high-pass**, which needs small values.
+- [x] **C0G / NP0**: Pros: very stable and linear; value doesn't drift. Cons: only small values in small packages. Stack-up: **ideal for the piezo high-pass**, which needs small values.
 - [ ] **X5R / X7R**: Pros: large values (microfarads) in tiny packages, common in BA crossovers. Cons: value shifts with voltage and temperature and adds slight distortion. At IEM signal levels this is small but measurable. Stack-up: often necessary for the BA high-pass; use a larger package or higher voltage rating to reduce the effect.
 - [ ] **Film**: Pros: most linear. Cons: physically large. Stack-up: bench tuning, or production if space allows.
+
 - **Tantalum / electrolytic**: polarized or lossy. Avoid in crossovers.
 
 ### 13.3 Board / assembly
+
 | Option | Cost | Function | Durability | V1 ease | Scale |
 |---|---|---|---|---|---|
 | Point-to-point (no board) | 5 | 4 | 2 | 5 | 1 |
@@ -375,7 +384,7 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 | Rigid-flex | 1 | 5 | 5 | 1 | 4 |
 
 - [ ] **Point-to-point**: Pros: fastest way to start. Cons: fragile, can short, inconsistent between builds. Stack-up: first prototype only.
-- [ ] **Rigid FR4**: Pros: a few dollars per batch (e.g. JLCPCB), repeatable. Cons: flat board in a curved shell. Stack-up: **V1 recommendation** once values are known.
+- [x] **Rigid FR4**: Pros: a few dollars per batch (e.g. JLCPCB), repeatable. Cons: flat board in a curved shell. Stack-up: **V1 recommendation** once values are known.
 - [ ] **Flex polyimide**: Pros: wraps to fit the shell. Cons: costs more, harder to solder. Stack-up: the industrial target.
 - [ ] **Rigid-flex**: Pros: best of both. Cons: expensive. Stack-up: later.
 
@@ -392,7 +401,7 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 | Pure silver | 1 | 4 | 3 | 3 | 2 |
 | Thin silicone-jacket stranded wire | 4 | 4 | 4 | 4 | 3 |
 
-- [ ] **Solderable enameled copper**: Pros: thinnest, cheapest, and the enamel burns off with the iron. Cons: snaps if bent repeatedly. Stack-up: **the V1 default** (make sure it's the solderable type).
+- [x] **Solderable enameled copper**: Pros: thinnest, cheapest, and the enamel burns off with the iron. Cons: snaps if bent repeatedly. Stack-up: **the V1 default** (make sure it's the solderable type).
 - [ ] **Enameled SPC**: Pros: same idea, solders slightly more easily. Cons: no audible benefit. Stack-up: optional.
 - [ ] **PTFE stranded**: Pros: tough, heat-proof insulation. Cons: stiffer, thicker. Stack-up: good for the socket-to-board run.
 - [ ] **Litz**: Pros: flexible, survives bending. Cons: each strand must be stripped or tinned. Stack-up: a good flexible option.
@@ -400,6 +409,7 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 - [ ] **Silicone stranded**: Pros: very flexible. Cons: thicker jacket. Stack-up: fine if space allows.
 
 **Solder**
+
 - [ ] **Leaded 63/37**: Pros: easiest to hand-solder, low melt temperature (protects drivers). Cons: lead; not RoHS compliant. Stack-up: fine for the V1 bench, **not for products sold in the EU**.
 - [ ] **Lead-free SAC305**: Pros: RoHS compliant. Cons: higher temperature, harder to work. Stack-up: the production default.
 - [ ] **Low-temperature bismuth-tin**: Pros: lowest heat, which protects magnets and piezos. Cons: brittle joints. Stack-up: niche use for heat-sensitive parts.
@@ -418,22 +428,24 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 | Fixed cable (not detachable) | 5 | 4 | 2 | 4 | 4 |
 
 - [ ] **2-pin flush**: Pros: simplest, huge cable ecosystem. Cons: exposed pins bend. Stack-up: fine.
-- [ ] **2-pin recessed**: Pros: pins are protected and held more firmly. Cons: some third-party cables won't fit. Stack-up: **V1 recommendation**.
+- [x] **2-pin recessed**: Pros: pins are protected and held more firmly. Cons: some third-party cables won't fit. Stack-up: **V1 recommendation**.
 - [ ] **QDC-style extended**: Pros: very secure. Cons: a sub-standard of 2-pin, so fewer cables fit. Stack-up: optional.
 - [ ] **MMCX**: Pros: the plug swivels, and it's common in Western products. Cons: **wears out and crackles over time**; quality varies a lot. Stack-up: second choice.
 - [ ] **Pentaconn Ear**: Pros: premium, robust. Cons: expensive, few cables. Stack-up: a flagship idea.
 - [ ] **Fixed cable**: Pros: cheapest, no connector failures. Cons: the cable is the most common part to fail, and fixed cables look cheap. Stack-up: avoid.
 
 **Contact material**
-- [ ] Gold over nickel on brass: standard, resists corrosion.
+
+- [x] Gold over nickel on brass: standard, resists corrosion.
 - [ ] Gold on beryllium copper or phosphor bronze: springier contacts with better retention. A premium choice.
-- [ ] Nickel only: cheap, but tarnishes. Avoid.
+- [x] Nickel only: cheap, but tarnishes. Avoid.
 
 ---
 
 ## 16. Cable
 
 ### 16.1 Conductor
+
 | Material | Cost | Function | Durability | V1 ease | Scale |
 |---|---|---|---|---|---|
 | OFC copper | 5 | 4 | 4 | 5 | 5 |
@@ -445,7 +457,7 @@ The stack-up idea: the ideal diaphragm is **stiff, light, and well damped**. Sti
 
 Engineering reality: all of these have resistance low enough that sound differences are generally not measurable at normal lengths. Choose for **durability, feel, looks, and price**.
 
-- [ ] **OFC**: Pros: cheap, flexible, reliable. Cons: plain look; oxidizes (turns green) if the jacket is clear and cheap. Stack-up: **the V1 default**.
+- [x] **OFC**: Pros: cheap, flexible, reliable. Cons: plain look; oxidizes (turns green) if the jacket is clear and cheap. Stack-up: **the V1 default**.
 - [ ] **OCC**: Pros: premium marketing. Cons: costs more, with no measurable benefit. Stack-up: a mid-tier marketing choice.
 - [ ] **SPC**: Pros: silver look, resists oxidation, cheap. Cons: the plating can wear at bend points. Stack-up: **a great V1 or mid-tier choice**.
 - [ ] **Pure silver**: Pros: luxury appeal. Cons: cost, stiffer. Stack-up: flagship upsell.
@@ -453,6 +465,7 @@ Engineering reality: all of these have resistance low enough that sound differen
 - [ ] **Gold / palladium**: Pros: luxury appeal. Cons: very expensive. Stack-up: skip.
 
 ### 16.2 Insulation / jacket
+
 | Material | Cost | Function | Durability | V1 ease | Scale |
 |---|---|---|---|---|---|
 | PVC | 5 | 3 | 3 | 5 | 5 |
@@ -464,7 +477,7 @@ Engineering reality: all of these have resistance low enough that sound differen
 | Fabric braid sleeve | 3 | 2 | 4 | 4 | 4 |
 
 - [ ] **PVC**: Pros: cheapest. Cons: stiffens and yellows; tangles. Stack-up: budget.
-- [ ] **TPE**: Pros: soft, little cable memory (doesn't hold kinks), common on good stock cables. Cons: can feel tacky. Stack-up: **a strong default**.
+- [x] **TPE**: Pros: soft, little cable memory (doesn't hold kinks), common on good stock cables. Cons: can feel tacky. Stack-up: **a strong default**.
 - [ ] **PU**: Pros: very tough and abrasion-resistant. Cons: slightly stiffer. Stack-up: best for a stage or musician cable.
 - [ ] **PE**: Pros: good insulation. Cons: stiff. Stack-up: rarely used as the outer jacket.
 - [ ] **PTFE**: Pros: very durable, thin. Cons: stiff, more cable noise. Stack-up: niche.
@@ -472,12 +485,14 @@ Engineering reality: all of these have resistance low enough that sound differen
 - [ ] **Fabric**: Pros: tangle-free, premium look. Cons: **loud cable noise when it rubs (microphonics)**. Stack-up: avoid near the ear.
 
 ### 16.3 Construction
+
 - [ ] **2-core twisted**: light and cheap, but plain.
-- [ ] **4-core braid**: the common sweet spot for flexibility, looks, and low noise.
+- [x] **4-core braid**: the common sweet spot for flexibility, looks, and low noise.
 - [ ] **8-core braid**: premium look, but heavy and tangles.
 - [ ] **Single sheathed jacket** (Sennheiser style): clean, low noise, durable, but looks less "audiophile".
 
 ### 16.4 Plug and fittings
+
 | Plug housing | Cost | Function | Durability | V1 ease | Scale |
 |---|---|---|---|---|---|
 | Molded plastic / TPE | 5 | 4 | 4 | 5 | 5 |
@@ -486,7 +501,7 @@ Engineering reality: all of these have resistance low enough that sound differen
 | Carbon fiber | 3 | 4 | 4 | 3 | 4 |
 | Wood | 3 | 4 | 2 | 3 | 2 |
 
-- [ ] **Plug type**: 3.5 mm (V1), 4.4 mm balanced (later), or modular swappable plugs (premium, but the joint is a weak point).
+- [x] **Plug type**: 3.5 mm (V1), 4.4 mm balanced (later), or modular swappable plugs (premium, but the joint is a weak point).
 - [ ] **Ear hook**: preformed heat-shrink (comfortable, common), memory wire (adjustable, but annoying and breaks), molded TPU (clean, consistent), or none (cable hangs down, so less secure and more cable noise).
 - [ ] **Y-split and chin slider**: metal (premium) vs. plastic (light, cheap).
 
@@ -503,12 +518,13 @@ Engineering reality: all of these have resistance low enough that sound differen
 | Double / triple flange silicone | 4 | 4 | 4 | 4 | 4 |
 | Custom molded silicone sleeve | 1 | 5 | 4 | 1 | 2 |
 
-- [ ] **Soft silicone**: Pros: comfortable, washable, consistent sound. Cons: seal depends on picking the right size. Stack-up: **the default, include S/M/L**.
-- [ ] **Firm silicone**: Pros: durable, holds its shape. Cons: less comfortable, seals less well. Stack-up: secondary option.
+- [x] **Soft silicone**: Pros: comfortable, washable, consistent sound. Cons: seal depends on picking the right size. Stack-up: **the default, include S/M/L**.
+- [x] **Firm silicone**: Pros: durable, holds its shape. Cons: less comfortable, seals less well. Stack-up: secondary option.
 - [ ] **Memory foam**: Pros: best isolation and seal, comfortable. Cons: wears out in weeks to months; softens treble; holds earwax. Stack-up: include as an extra.
 - [ ] **Hybrid TPE**: Pros: stays put and seals like foam, lasts longer. Cons: costs more, can be sticky. Stack-up: a premium accessory option.
 - [ ] **Double / triple flange**: Pros: deep fit, strong isolation. Cons: uncomfortable for many people. Stack-up: stage use.
 - [ ] **Custom molded sleeve**: Pros: perfect fit. Cons: needs an ear impression for each customer. Stack-up: a future custom line.
+
 - **Also choose**: **wide bore** (more treble) vs. **narrow bore** (less treble). This is geometry rather than material, but it matters a lot with a piezo tweeter.
 
 ---
@@ -528,15 +544,18 @@ Engineering reality: all of these have resistance low enough that sound differen
 | Double-sided foam tape | 5 | 3 | 3 | 5 | 4 |
 | Hot glue | — | 1 | 1 | — | — |
 
-- [ ] **UV resin**: Pros: invisible seams, airtight, cures in seconds, matches the shell. Cons: only cures where the light reaches. Stack-up: **the main assembly adhesive**.
+- [x] **UV resin**: Pros: invisible seams, airtight, cures in seconds, matches the shell. Cons: only cures where the light reaches. Stack-up: **the main assembly adhesive**.
 - [ ] **CA**: Pros: instant. Cons: brittle; **"blooming" leaves a white haze on clear shells**; fumes can fog driver meshes. Stack-up: small tacks only, away from drivers.
 - [ ] **CA gel**: Pros: doesn't run. Cons: same downsides as CA. Stack-up: positioning parts.
 - [ ] **Epoxy**: Pros: strongest, fills gaps. Cons: slow cure, permanent, messy. Stack-up: sockets and metal parts.
 - [ ] **Neutral-cure RTV**: Pros: flexible, removable, seals gaps. Cons: slow cure, adhesives don't stick to it afterward. Stack-up: serviceable seals.
+
 - **Acetoxy RTV** (vinegar smell): releases acid that **corrodes copper and solder joints**. Avoid.
+
 - [ ] **B-7000 / E6000**: Pros: flexible and repairable. Cons: solvent smell, slow, stringy. Stack-up: prototype convenience.
 - [ ] **Putty**: Pros: re-positionable. Cons: not permanent. Stack-up: tuning jigs only.
 - [ ] **Foam tape**: Pros: clean, vibration-decoupling. Cons: takes up space. Stack-up: mounting the crossover board.
+
 - **Hot glue**: too bulky, the heat damages parts, and it doesn't seal well. Avoid.
 
 ---
@@ -552,7 +571,7 @@ Engineering reality: all of these have resistance low enough that sound differen
 | UV resin fillet at the socket | 5 | 3 | 3 | 5 | 3 |
 
 - [ ] **Heat-shrink**: cheap and quick, but limited flex support.
-- [ ] **Dual-wall heat-shrink**: glue inside grips the cable. **The best V1 option.**
+- [x] **Dual-wall heat-shrink**: glue inside grips the cable. **The best V1 option.**
 - [ ] **Molded boot**: the professional result, but needs a mold. Industrial.
 - [ ] **Silicone sleeve**: flexible and replaceable. Mid-tier.
 - [ ] **UV resin fillet**: reinforces the socket inside the shell, but it's brittle under repeated stress.
@@ -572,7 +591,7 @@ Engineering reality: all of these have resistance low enough that sound differen
 | PVD coating (steel / titanium) | 2 | 5 | 5 | 1 | 4 |
 
 - [ ] **Raw / sanded**: fast, but rough, collects grime, uncomfortable. Early fit tests only.
-- [ ] **UV clear coat**: glossy, seals layer lines, and stays skin-safe if you use biocompatible resin. **The V1 recommendation.**
+- [x] **UV clear coat**: glossy, seals layer lines, and stays skin-safe if you use biocompatible resin. **The V1 recommendation.**
 - [ ] **Polishing**: high shine without a coating, but labor-intensive.
 - [ ] **Spray lacquer / 2K clear**: even finish, but many sprays are **not rated for skin contact**, and 2K sprays need proper ventilation and protection. Use with caution.
 - [ ] **Anodizing**: durable color for aluminum. Industrial.
@@ -593,7 +612,7 @@ Engineering reality: all of these have resistance low enough that sound differen
 | Molded plastic (custom branded) | 1 | 4 | 4 | 1 | 5 |
 
 - [ ] **Pouch**: cheap, but little protection.
-- [ ] **EVA zip case**: protective and cheap. **The V1 and mid-tier default.**
+- [x] **EVA zip case**: protective and cheap. **The V1 and mid-tier default.**
 - [ ] **PU leather**: nice look, but peels over time.
 - [ ] **Real leather**: premium, but cost.
 - [ ] **Aluminum puck**: very protective and premium, but heavy and can scratch the IEMs without a lining.
@@ -607,28 +626,28 @@ Fill in the last two columns as you go. The "Suggested" column gives a starting 
 
 | Part | Suggested V1 | Suggested industrial | Our V1 pick | Our industrial pick |
 |---|---|---|---|---|
-| Shell | Tough resin (mockups), biocompatible resin (worn) | Biocompatible resin / aluminum / injection-molded | | |
-| Faceplate | Same or tinted resin | Aluminum or carbon fiber | | |
-| Nozzle | Printed with shell | Aluminum insert | | |
-| Nozzle filter | Stainless or acoustic mesh | Acoustic mesh (specified resistance) | | |
-| Sound tubes | Silicone | Printed-in channels | | |
-| Dampers | Damper kit (clone or branded) | Branded dampers | | |
-| Driver mounting | Printed mounts + putty during tuning | Separate acoustic module | | |
-| Vent | Mesh-covered hole | Damper or ePTFE vent | | |
-| DD diaphragm | LCP or composite dome | Same or upgraded | | |
-| DD magnet / coil | N52, copper or CCAW | N52 / dual magnet, CCAW | | |
-| BA | Bellsing | Knowles / Sonion / Bellsing | | |
-| Piezo | PZT bimorph IEM tweeter unit | PZT or multilayer | | |
-| Resistors | Through-hole (bench), 0603 SMD (shell) | Thin-film SMD | | |
-| Capacitors | C0G (piezo), X7R (BA) | Same, tighter tolerance | | |
-| Crossover board | Point-to-point, then FR4 | Flex PCB | | |
-| Internal wire | Solderable enameled copper | Same / Litz | | |
-| Solder | Leaded 63/37 (bench only) | Lead-free SAC305 | | |
-| Connector | Recessed 0.78 mm 2-pin | Recessed 2-pin | | |
-| Cable conductor | OFC or SPC | SPC / OCC | | |
-| Cable jacket | TPE | TPE or PU | | |
-| Eartips | Silicone S/M/L | Silicone + foam + hybrid | | |
-| Adhesives | UV resin + epoxy for socket | UV resin + epoxy | | |
-| Strain relief | Dual-wall heat-shrink | Molded boot | | |
-| Surface finish | UV clear coat | Clear coat / anodize | | |
-| Case | EVA zip | EVA or aluminum, branded | | |
+| Shell | Tough resin (mockups), biocompatible resin (worn) | Biocompatible resin / aluminum / injection-molded | Standard UV resin for fit mockups; biocompatible resin for anything worn | Biocompatible / medical resin |
+| Faceplate | Same or tinted resin | Aluminum or carbon fiber | Same resin as the shell | Tinted / pigmented resin |
+| Nozzle | Printed with shell | Aluminum insert | Printed as part of the shell | Printed as part of the shell |
+| Nozzle filter | Stainless or acoustic mesh | Acoustic mesh (specified resistance) | Stainless woven mesh, plus polyester/nylon mesh while tuning | Polyester / nylon acoustic mesh |
+| Sound tubes | Silicone | Printed-in channels | Silicone | Channels printed into the shell |
+| Dampers | Damper kit (clone or branded) | Branded dampers | Generic clone dampers | Generic clone dampers |
+| Driver mounting | Printed mounts + putty during tuning | Separate acoustic module | Mounts printed into the shell | Separate printed acoustic module |
+| Vent | Mesh-covered hole | Damper or ePTFE vent | Mesh-covered hole | Mesh-covered hole |
+| DD diaphragm | LCP or composite dome | Same or upgraded | PET or PEN | Composite dome + PU surround |
+| DD magnet / coil | N52, copper or CCAW | N52 / dual magnet, CCAW | N48–N52, copper voice coil | N48–N52, copper voice coil |
+| BA | Bellsing | Knowles / Sonion / Bellsing | Bellsing | Bellsing |
+| Piezo | PZT bimorph IEM tweeter unit | PZT or multilayer | PZT bimorph IEM tweeter | PZT bimorph IEM tweeter |
+| Resistors | Through-hole (bench), 0603 SMD (shell) | Thin-film SMD | SMD thin-film | SMD thin-film |
+| Capacitors | C0G (piezo), X7R (BA) | Same, tighter tolerance | C0G / NP0 | C0G / NP0 |
+| Crossover board | Point-to-point, then FR4 | Flex PCB | Rigid FR4 | Rigid FR4 |
+| Internal wire | Solderable enameled copper | Same / Litz | Solderable enameled copper | Solderable enameled copper |
+| Solder | Leaded 63/37 (bench only) | Lead-free SAC305 | Not selected | Not selected |
+| Connector | Recessed 0.78 mm 2-pin | Recessed 2-pin | Recessed 0.78 mm 2-pin, gold over nickel | Recessed 0.78 mm 2-pin, gold over nickel |
+| Cable conductor | OFC or SPC | SPC / OCC | OFC, 4-core braid, 3.5 mm plug | OFC, 4-core braid, 4.4 mm plug |
+| Cable jacket | TPE | TPE or PU | TPE | TPE |
+| Eartips | Silicone S/M/L | Silicone + foam + hybrid | Soft silicone, S/M/L | Soft silicone, with firm silicone as a second option |
+| Adhesives | UV resin + epoxy for socket | UV resin + epoxy | UV resin | UV resin |
+| Strain relief | Dual-wall heat-shrink | Molded boot | Dual-wall heat-shrink | Dual-wall heat-shrink |
+| Surface finish | UV clear coat | Clear coat / anodize | UV clear coat | UV clear coat |
+| Case | EVA zip | EVA or aluminum, branded | EVA zip case | EVA zip case |
