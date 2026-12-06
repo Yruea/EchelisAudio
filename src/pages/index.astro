@@ -3,17 +3,8 @@ import Base from '../layouts/Base.astro';
 import Stage from '../components/Stage.astro';
 import SpecSheet from '../components/SpecSheet.astro';
 import EarlyAccess from '../components/EarlyAccess.astro';
-import { beats, site, team, product } from '../data/site';
+import { beats, site, team, product, productSchema } from '../data/site';
 
-const productSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: product.name,
-  category: product.type,
-  description: `${product.name} is a hybrid in-ear monitor in development at Echelis Audio. Not yet available to order.`,
-  brand: { '@type': 'Brand', name: site.name },
-  url: `${site.url}/${product.slug}`,
-};
 ---
 
 <Base title={site.name} stage schema={[productSchema]} theme="amber">

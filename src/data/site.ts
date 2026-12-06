@@ -45,7 +45,7 @@ export const parts: Part[] = [
     code: 'EA-01',
     name: 'Shell',
     line: 'The body. It sits in the bowl of your ear and holds everything else.',
-    note: 'The shell decides how the monitor fits, how much outside noise it blocks, and how long you can wear it. Material and final shape are still being worked out.',
+    note: 'The shell decides how the monitor fits, how much outside noise it blocks, and how long you can wear it. Shells that are worn are printed in biocompatible resin. The final shape is still being worked out.',
   },
   {
     id: 'faceplate',
@@ -53,7 +53,7 @@ export const parts: Part[] = [
     code: 'EA-02',
     name: 'Faceplate',
     line: 'The outer cover, and the part everyone else sees.',
-    note: 'The faceplate closes the shell and carries the wordmark. The finish is not decided.',
+    note: 'The faceplate closes the shell and carries the wordmark. It is made of tinted resin.',
   },
   {
     id: 'nozzle',
@@ -61,7 +61,7 @@ export const parts: Part[] = [
     code: 'EA-03',
     name: 'Nozzle',
     line: 'The short tube that carries sound into your ear. The ear tip fits over it.',
-    note: 'Nozzle length, angle and diameter change both comfort and treble. These are set by measurement and are not final.',
+    note: 'The nozzle is printed as one piece with the shell. Its length, angle and diameter change both comfort and treble; these are set by measurement and are not final.',
   },
   {
     id: 'drivers',
@@ -94,15 +94,33 @@ export const specs: Spec[] = [
   { label: 'Frequency response', value: null, placeholder: '[[SPEC: frequency response]]' },
   { label: 'Impedance', value: null, placeholder: '[[SPEC: impedance]]' },
   { label: 'Sensitivity', value: null, placeholder: '[[SPEC: sensitivity]]' },
-  { label: 'Cable connector', value: '0.78 mm 2-pin, detachable' },
-  { label: 'Shell material', value: null, placeholder: '[[SPEC: shell material]]' },
-  { label: 'Faceplate finish', value: null, placeholder: '[[SPEC: faceplate finish]]' },
-  { label: 'Nozzle material', value: null, placeholder: '[[SPEC: nozzle material]]' },
+  { label: 'Cable connector', value: 'Recessed 0.78 mm 2-pin, detachable' },
+  { label: 'Cable', value: 'Oxygen-free copper, 4-core braid, 3.5 mm (prototype) / 4.4 mm balanced (later build)' },
+  { label: 'Shell material', value: 'Biocompatible resin, 3D printed' },
+  { label: 'Faceplate finish', value: 'Tinted resin' },
+  { label: 'Nozzle material', value: 'Printed as one piece with the shell' },
+  { label: 'Ear tips', value: 'Soft silicone, S / M / L' },
+  { label: 'Case', value: 'EVA zip case' },
   { label: 'Price', value: null, placeholder: '[[SPEC: price]]' },
   { label: 'Ship date', value: null, placeholder: '[[SPEC: ship date]]' },
 ];
 
 export const OPEN_VALUE = 'To be confirmed';
+
+// Product structured data. Only decided values from the spec sheet are
+// listed, so search engines never see a fact the page does not show.
+export const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.name,
+  category: product.type,
+  description: `${product.name} is a hybrid in-ear monitor in development at Echelis Audio. Not yet available to order.`,
+  brand: { '@type': 'Brand', name: site.name },
+  url: `${site.url}/${product.slug}`,
+  additionalProperty: specs
+    .filter((spec) => spec.value !== null && !['Type', 'Status'].includes(spec.label))
+    .map((spec) => ({ '@type': 'PropertyValue', name: spec.label, value: spec.value })),
+};
 
 // [[COPY]] draft: three beats for "Why Echelis".
 export const beats = [
